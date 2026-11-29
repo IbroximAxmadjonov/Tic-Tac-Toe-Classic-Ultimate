@@ -5,32 +5,29 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../domain/constants/enums.dart';
 import '../../../domain/constants/test_elements.dart';
-import '../../../domain/entities/game_state_entity.dart';
-import '../../../domain/entities/grid_items_entity.dart';
-import '../../../domain/entities/player_entity.dart';
+import '../../../domain/entities/entities.dart';
 import '../../../domain/handlers/check_grid_winner_handler.dart';
 import '../../../domain/repositories/main_repository.dart';
 import '../../../utils/errors/app_debug_print.dart';
 import '../setting_bloc/setting_bloc.dart';
-import '../statics_provider/statics_provider.dart';
 
 part 'home_event.dart';
-
 part 'home_state.dart';
 
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
   static const CheckGridWinnerHandler _checkGridWinner = CheckGridWinnerHandler();
+  static final Completer<List<PlayerEntity>> _playersCompleter = Completer<List<PlayerEntity>>();
   final MainRepository _mainRepository;
   final SettingBloc _settingBloc;
-  final StaticsProvider _staticsProvider;
   late final StreamSubscription<SettingState> _settingSubscription;
+  late final StreamSubscription<List<PlayerEntity>> _playerSubscription;
 
   HomeBloc({
     required this._mainRepository,
     required this._settingBloc,
-    required this._staticsProvider,
   }) : super(HomeInitialState()) {
     on<LoadHomeEvent>(_onLoadHomeEvent);
+    on<PlayersUpdatedHomeEvent>(_onPlayersUpdatedHomeEvent);
     on<ChangeGameModeHomeEvent>(_onChangeGameModeHomeEvent);
     on<ChangeSelectedSizeHomeEvent>(_onChangeSelectedSizeHomeEvent);
     on<ChangeSaveGameHomeEvent>(_onChangeSaveGameHomeEvent);
@@ -48,6 +45,12 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       add(ChangeSelectedSizeHomeEvent(selectedSize: state.selectedSize));
       add(ChangeSaveGameHomeEvent(saveGame: state.saveGame));
     });
+    _playerSubscription = _mainRepository.watchPlayersByRanking().listen((players) {
+      if (!_playersCompleter.isCompleted) {
+        _playersCompleter.complete(players);
+      }
+      add(PlayersUpdatedHomeEvent(players: players));
+    });
   }
 
   /// Before HomeSetupState:
@@ -57,8 +60,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     Emitter<HomeState> emit,
   ) async {
     if (state is! HomeInitialState) return;
-    final playerList = await _mainRepository.getPlayersByRanking();
-    _staticsProvider.getAllPlayers(playerList);
+    final playerList = await _playersCompleter.future;
     emit(
       HomeSetupState(
         playersList: playerList,
@@ -69,6 +71,22 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   }
 
   /// In HomeSetupState:
+  // Задача _onPlayersUpdatedMainEvent — обновить список игроков
+  FutureOr<void> _onPlayersUpdatedHomeEvent(
+      PlayersUpdatedHomeEvent event,
+      Emitter<HomeState> emit,
+      ) async {
+    if (state is! HomeSetupState) return;
+
+    final currentState = state as HomeSetupState;
+
+    emit(
+      currentState.copyWith(
+        playersList: event.players,
+      ),
+    );
+  }
+
   // Задача _onChangeGameModeMainEvent — изменить режим игры
   FutureOr<void> _onChangeGameModeHomeEvent(
     ChangeGameModeHomeEvent event,
@@ -144,13 +162,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       stackTrace: StackTrace.fromString(''),
       from: 'Main Bloc',
     );
-    final currentState = state as HomeSetupState;
     // Сохраняем игрока в БД.
     await _mainRepository.createPlayer(event.name);
-    // Перезагружаем обновлённый список из БД.
-    final updatedPlayers = await _mainRepository.getPlayersByRanking();
-    emit(currentState.copyWith(playersList: updatedPlayers));
-    _staticsProvider.getAllPlayers(updatedPlayers);
   }
 
   // Задача _onClearPlayerMainEvent — очистить выбранного игрока
@@ -339,7 +352,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       );
       return;
     }
-
     // Публикуем обновлённое состояние игры.
     emit(
       currentState.copyWith(
@@ -382,7 +394,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         Permission.permissible,
       ),
     );
-
     emit(
       HomePlayingState(
         gridItems: updatedGridItems,
@@ -401,7 +412,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     if (state is! HomePlayingState) return;
     final currentState = state as HomePlayingState;
     final players = await _mainRepository.getPlayersByRanking();
-    _staticsProvider.getAllPlayers(players);
     emit(
       HomeSetupState(
         playersList: players,
@@ -427,8 +437,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         winnerPlayerId: currentState.winnerPlayer?.id,
         mode: currentState.gameState.gameMode,
       );
-      final updatedPlayers = await _mainRepository.getPlayersByRanking();
-      _staticsProvider.getAllPlayers(updatedPlayers);
     }
 
     final gridItems = currentState.gameGridItems;
@@ -471,8 +479,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       );
     }
     final updatedPlayers = await _mainRepository.getPlayersByRanking();
-    _staticsProvider.getAllPlayers(updatedPlayers);
-
     emit(
       HomeSetupState(
         playersList: updatedPlayers,
@@ -488,6 +494,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   @override
   Future<void> close() {
     _settingSubscription.cancel();
+    _playerSubscription.cancel();
     return super.close();
   }
 }

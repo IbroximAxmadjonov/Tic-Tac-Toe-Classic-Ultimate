@@ -11,13 +11,11 @@ final sl = GetIt.instance;
 
 Future<void> initDependencies() async {
   sl.registerLazySingleton<AppDatabase>(() => AppDatabase());
-  sl.registerLazySingleton<MainRepository>(() => MainRepository(db: sl()));
+  sl.registerLazySingleton<MainRepository>(() => MainRepositoryImpl(db: sl()));
   sl.registerLazySingleton<HomeBloc>(
-    () => HomeBloc(mainRepository: sl(), settingBloc: sl(), staticsProvider: sl()),
+    () => HomeBloc(mainRepository: sl(), settingBloc: sl()),
   );
   sl.registerLazySingleton<SettingBloc>(() => SettingBloc());
   sl.registerLazySingleton<StaticsProvider>(() => StaticsProvider());
-  sl.registerLazySingleton<PlayersBloc>(
-    () => PlayersBloc(mainRepository: sl(), staticsProvider: sl()),
-  );
+  sl.registerLazySingleton<PlayersBloc>(() => PlayersBloc(mainRepository: sl()));
 }

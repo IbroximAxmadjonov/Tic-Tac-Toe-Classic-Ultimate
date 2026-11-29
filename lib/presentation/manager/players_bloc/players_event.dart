@@ -2,6 +2,15 @@ part of 'players_bloc.dart';
 
 abstract class PlayersEvent extends Equatable {}
 
+class PlayersUpdatedEvent extends PlayersEvent {
+  final List<PlayerEntity> players;
+
+  PlayersUpdatedEvent({required this.players});
+
+  @override
+  List<Object?> get props => [players];
+}
+
 /// Переименовывает игрока в БД и обновляет список.
 class RenamePlayerEvent extends PlayersEvent {
   final int playerId;

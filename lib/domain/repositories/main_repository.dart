@@ -3,13 +3,35 @@ import '../../data/data_base/app_database.dart';
 import '../constants/enums.dart';
 import '../entities/entities.dart';
 
-class MainRepository {
-  MainRepository({required this.db});
+abstract class MainRepository {
+  Future<int> createPlayer(String name);
+  Future<List<PlayerEntity>> getPlayersByRanking();
+  Stream<List<PlayerEntity>> watchPlayersByRanking();
+  Future<PlayerEntity?> getPlayer(int playerId);
+  Future<List<PlayerPairEntity>> getPlayerPairs();
+  Future<List<GameSessionEntity>> getSessionsForPair(int pairId);
+  Future<int> recordFinishedGame({
+    required int playerXId,
+    required int playerOId,
+    required int? winnerPlayerId,
+    required GameMode mode,
+    DateTime? playedAt,
+  });
+  Future<void> renamePlayer({
+    required int playerId,
+    required String newName,
+  });
+  Future<void> deletePlayer(int playerId);
+}
+
+class MainRepositoryImpl implements MainRepository {
+  MainRepositoryImpl({required this.db});
 
   final AppDatabase db;
   AppDatabase get _db => db;
 
   /// Creates a player and returns its generated ID.
+  @override
   Future<int> createPlayer(String name) async {
     final normalizedName = name.trim();
     if (normalizedName.isEmpty) {
@@ -21,6 +43,7 @@ class MainRepository {
         .insert(PlayersTableCompanion.insert(name: normalizedName));
   }
 
+  @override
   Future<List<PlayerEntity>> getPlayersByRanking() async {
     // Wins descending, then fewer losses, then name.
     final result =
@@ -45,6 +68,32 @@ class MainRepository {
         .toList();
   }
 
+  @override
+  Stream<List<PlayerEntity>> watchPlayersByRanking() {
+    return (_db.select(_db.playersTable)
+      ..orderBy([
+            (t) => OrderingTerm.desc(t.wins),
+            (t) => OrderingTerm.asc(t.losses),
+            (t) => OrderingTerm.asc(t.name),
+      ]))
+        .watch()
+        .map(
+          (rows) => rows
+          .map(
+            (row) => PlayerEntity(
+          id: row.id,
+          name: row.name,
+          games: row.games,
+          wins: row.wins,
+          losses: row.losses,
+          draws: drawsFor(row),
+        ),
+      )
+          .toList(),
+    );
+  }
+
+  @override
   Future<PlayerEntity?> getPlayer(int playerId) async {
     final result = await (_db.select(
       _db.playersTable,
@@ -70,6 +119,7 @@ class MainRepository {
   ///
   /// Pair aggregate statistics combine all game modes. Individual modes
   /// remain available on each GameSession.
+  @override
   Future<List<PlayerPairEntity>> getPlayerPairs() async {
     final result = await (_db.select(
       _db.playerPairsTable,
@@ -89,6 +139,7 @@ class MainRepository {
   }
 
   /// Returns the full chronological history for one pair.
+  @override
   Future<List<GameSessionEntity>> getSessionsForPair(int pairId) async {
     final result =
         await (_db.select(_db.gameSessionsTable)
@@ -115,6 +166,7 @@ class MainRepository {
   ///
   /// IMPORTANT: invoke once for each genuinely finished game, not on every
   /// rebuild or repeated state emission.
+  @override
   Future<int> recordFinishedGame({
     required int playerXId,
     required int playerOId,
@@ -235,6 +287,7 @@ class MainRepository {
   }
 
   /// Renaming a player does not break history because relationships use IDs.
+  @override
   Future<void> renamePlayer({
     required int playerId,
     required String newName,
@@ -248,6 +301,7 @@ class MainRepository {
         .write(PlayersTableCompanion(name: Value(normalizedName)));
   }
 
+  @override
   Future<void> deletePlayer(int playerId) async {
     await (_db.delete(
       _db.playersTable,

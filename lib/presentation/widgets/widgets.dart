@@ -9,3 +9,4 @@ export 'create_player_widget.dart';
 export 'select_player_widget.dart';
 export 'tile_widget.dart';
 export 'list_tile_switch_widget.dart';
+export 'player_list_tile_widget.dart';

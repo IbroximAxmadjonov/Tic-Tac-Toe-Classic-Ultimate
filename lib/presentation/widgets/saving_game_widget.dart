@@ -3,23 +3,6 @@ import 'package:flutter/material.dart';
 import '../../domain/constants/enums.dart';
 import 'widgets.dart';
 
-// ============================================================================
-// BLOC INTEGRATION NOTES (TODO: connect with Bloc)
-// ============================================================================
-// 1. Вы можете обернуть этот виджет или связать с BlocBuilder/BlocSelector:
-//    BlocBuilder<GridBlock, GridState>(
-//      builder: (context, state) {
-//        final saveGame = state.saveGameOption; // ваш параметр из state
-//        return SavingGameWidget(
-//          selectedSaveGame: saveGame,
-//          onSaveGameChanged: (val) {
-//            context.read<GridBlock>().add(ChangeSaveGameOptionEvent(val));
-//          },
-//        );
-//      },
-//    );
-// ============================================================================
-
 class SavingGameWidget extends StatelessWidget {
   final SaveGame selectedSaveGame;
   final ValueChanged<SaveGame> onSaveGameChanged;
@@ -45,8 +28,6 @@ class SavingGameWidget extends StatelessWidget {
               isSelected: selectedSaveGame == SaveGame.no,
               onSelected: (val) {
                 onSaveGameChanged(val);
-                // // --- BLOC INTEGRATION (TODO: connect with Bloc) ---
-                // // context.read<GridBlock>().add(ChangeSaveGameEvent(val));
               },
             ),
           ),
@@ -59,8 +40,6 @@ class SavingGameWidget extends StatelessWidget {
               isSelected: selectedSaveGame == SaveGame.yes,
               onSelected: (val) {
                 onSaveGameChanged(val);
-                // // --- BLOC INTEGRATION (TODO: connect with Bloc) ---
-                // // context.read<GridBlock>().add(ChangeSaveGameEvent(val));
               },
             ),
           ),

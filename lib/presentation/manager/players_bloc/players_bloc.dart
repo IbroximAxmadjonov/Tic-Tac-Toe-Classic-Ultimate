@@ -5,7 +5,6 @@ import 'package:equatable/equatable.dart';
 
 import '../../../domain/entities/entities.dart';
 import '../../../domain/repositories/main_repository.dart';
-import '../statics_provider/statics_provider.dart';
 
 part 'players_event.dart';
 
@@ -13,15 +12,32 @@ part 'players_state.dart';
 
 class PlayersBloc extends Bloc<PlayersEvent, PlayersState> {
   final MainRepository _mainRepository;
-  final StaticsProvider _staticsProvider;
 
-  PlayersBloc({required this._mainRepository, required this._staticsProvider})
+  late final StreamSubscription<List<PlayerEntity>> _playersSubscription;
+  static final Completer<List<PlayerEntity>> _playersCompleter =
+      Completer<List<PlayerEntity>>();
+
+  PlayersBloc({required this._mainRepository})
     : super(PlayersState(playersList: [])) {
+    on<PlayersUpdatedEvent>(_onPlayersUpdatedEvent);
     on<RenamePlayerEvent>(_onRenamePlayerEvent);
     on<DeletePlayerEvent>(_onDeletePlayerEvent);
     on<GetPlayerEvent>(_onGetPlayerEvent);
     on<LoadPlayerPairsEvent>(_onLoadPlayerPairsEvent);
     on<LoadSessionsForPairEvent>(_onLoadSessionsForPairEvent);
+    _playersSubscription = _mainRepository.watchPlayersByRanking().listen((players) {
+      if (!_playersCompleter.isCompleted) {
+        _playersCompleter.complete(players);
+      }
+      add(PlayersUpdatedEvent(players: players));
+    });
+  }
+
+  FutureOr<void> _onPlayersUpdatedEvent(
+    PlayersUpdatedEvent event,
+    Emitter<PlayersState> emit,
+  ) {
+    emit(state.copyWith(playersList: event.players));
   }
 
   FutureOr<void> _onRenamePlayerEvent(
@@ -32,24 +48,6 @@ class PlayersBloc extends Bloc<PlayersEvent, PlayersState> {
       playerId: event.playerId,
       newName: event.newName,
     );
-    final updatedPlayers = await _mainRepository.getPlayersByRanking();
-    _staticsProvider.getAllPlayers(updatedPlayers);
-    // if (state is HomeSetupState) {
-    //   final currentState = state as HomeSetupState;
-    //   final updatedPlayerX = currentState.selectedPlayerX?.id == event.playerId
-    //       ? currentState.selectedPlayerX?.copyWith(name: event.newName.trim())
-    //       : currentState.selectedPlayerX;
-    //   final updatedPlayerO = currentState.selectedPlayerO?.id == event.playerId
-    //       ? currentState.selectedPlayerO?.copyWith(name: event.newName.trim())
-    //       : currentState.selectedPlayerO;
-    //   emit(
-    //     currentState.copyWith(
-    //       players: updatedPlayers,
-    //       selectedPlayerX: updatedPlayerX,
-    //       selectedPlayerO: updatedPlayerO,
-    //     ),
-    //   );
-    // }
   }
 
   FutureOr<void> _onDeletePlayerEvent(
@@ -57,9 +55,8 @@ class PlayersBloc extends Bloc<PlayersEvent, PlayersState> {
     Emitter<PlayersState> emit,
   ) async {
     await _mainRepository.deletePlayer(event.playerId);
-    final updatedPlayers = await _mainRepository.getPlayersByRanking();
-    final updatedPairs = await _mainRepository.getPlayerPairs();
-    _staticsProvider.getAllPlayers(updatedPlayers);
+    // final updatedPairs = await _mainRepository.getPlayerPairs();
+
     // if (state is HomeSetupState) {
     //   final currentState = state as HomeSetupState;
     //   emit(
@@ -85,7 +82,7 @@ class PlayersBloc extends Bloc<PlayersEvent, PlayersState> {
     LoadPlayerPairsEvent event,
     Emitter<PlayersState> emit,
   ) async {
-    final pairs = await _mainRepository.getPlayerPairs();
+    // final pairs = await _mainRepository.getPlayerPairs();
     // if (state is HomeSetupState) {
     //   final currentState = state as HomeSetupState;
     //   emit(currentState.copyWith(playerPairs: pairs));
@@ -96,10 +93,16 @@ class PlayersBloc extends Bloc<PlayersEvent, PlayersState> {
     LoadSessionsForPairEvent event,
     Emitter<PlayersState> emit,
   ) async {
-    final sessions = await _mainRepository.getSessionsForPair(event.pairId);
+    // final sessions = await _mainRepository.getSessionsForPair(event.pairId);
     // if (state is HomeSetupState) {
     //   final currentState = state as HomeSetupState;
     //   emit(currentState.copyWith(selectedPairSessions: sessions));
     // }
+  }
+
+  @override
+  Future<void> close() async {
+    await _playersSubscription.cancel();
+    return super.close();
   }
 }

@@ -14,12 +14,13 @@ class NavigationPage extends StatelessWidget {
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: BottomNavigationBar(
+        currentIndex: navigationShell.currentIndex,
         onTap: (value) => navigationShell.goBranch(value),
         items: [
           BottomNavigationBarItem(
             // icon: AppAssets.icons.bottomBar.shop.svg(),
             // label: context.t.home.title,
-            icon: Icon(Icons.home_outlined, color: colorScheme.primary),
+            icon: Icon(Icons.home, color: colorScheme.primary),
             label: 'Grid',
           ),
           BottomNavigationBarItem(
@@ -31,7 +32,7 @@ class NavigationPage extends StatelessWidget {
           BottomNavigationBarItem(
             // icon: AppAssets.icons.bottomBar.cart.svg(),
             // label: context.t.cart.title,
-            icon: Icon(Icons.access_time_outlined, color: colorScheme.primary),
+            icon: Icon(Icons.access_time, color: colorScheme.primary),
             label: 'History',
           ),
           BottomNavigationBarItem(

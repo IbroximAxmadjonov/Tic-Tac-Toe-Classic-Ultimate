@@ -5,6 +5,15 @@ class PlayersState extends Equatable {
 
   const PlayersState({required this.playersList});
 
+  PlayersState copyWith({
+    List<PlayerEntity>? playersList,
+  }) {
+    return PlayersState(
+      playersList: playersList ?? this.playersList,
+    );
+  }
+
+
   @override
   List<Object?> get props => [playersList];
 }

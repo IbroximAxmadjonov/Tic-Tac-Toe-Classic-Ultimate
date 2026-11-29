@@ -7,6 +7,15 @@ class LoadHomeEvent extends HomeEvent {
   List<Object?> get props => [];
 }
 
+class PlayersUpdatedHomeEvent extends HomeEvent {
+  final List<PlayerEntity> players;
+
+ PlayersUpdatedHomeEvent({required this.players});
+
+  @override
+  List<Object?> get props => [players];
+}
+
 /// Меняем настройки игры
 class ChangeGameModeHomeEvent extends HomeEvent {
   final GameMode gameMode;
