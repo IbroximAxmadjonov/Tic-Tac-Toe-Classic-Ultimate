@@ -4,308 +4,198 @@ import '../constants/enums.dart';
 import '../entities/entities.dart';
 
 abstract class MainRepository {
-  Future<int> createPlayer(String name);
-  Future<List<PlayerEntity>> getPlayersByRanking();
-  Stream<List<PlayerEntity>> watchPlayersByRanking();
-  Future<PlayerEntity?> getPlayer(int playerId);
-  Future<List<PlayerPairEntity>> getPlayerPairs();
-  Future<List<GameSessionEntity>> getSessionsForPair(int pairId);
-  Future<int> recordFinishedGame({
-    required int playerXId,
-    required int playerOId,
-    required int? winnerPlayerId,
+  Future<GameSessionEntity> getSession(int sessionId);
+
+  Stream<List<GameSessionEntity>> watchSessions();
+
+  Future<int> createSession({
+    required String sessionName,
+    required String playerX,
+    required String playerO,
+    required GameResult winnerPlayer,
     required GameMode mode,
     DateTime? playedAt,
   });
+
+  Future<void> renameSession({required int sessionId, required String newName});
+
+  Future<void> updateSession({required GameSessionEntity session});
+
   Future<void> renamePlayer({
-    required int playerId,
+    required int sessionId,
+    required PlayerSymbol playerSymbol,
     required String newName,
   });
-  Future<void> deletePlayer(int playerId);
+
+  Future<void> deleteSession(int sessionId);
 }
 
 class MainRepositoryImpl implements MainRepository {
-  MainRepositoryImpl({required this.db});
+  final AppDatabase _appDatabase;
 
-  final AppDatabase db;
-  AppDatabase get _db => db;
+  MainRepositoryImpl({required this._appDatabase});
 
-  /// Creates a player and returns its generated ID.
   @override
-  Future<int> createPlayer(String name) async {
-    final normalizedName = name.trim();
-    if (normalizedName.isEmpty) {
-      throw ArgumentError.value(name, 'name', 'Name must not be empty.');
-    }
-
-    return _db
-        .into(_db.playersTable)
-        .insert(PlayersTableCompanion.insert(name: normalizedName));
+  Future<GameSessionEntity> getSession(int sessionId) async {
+    final result = await (_appDatabase.select(
+      _appDatabase.gameSessionsTable,
+    )..where((tbl) => tbl.id.equals(sessionId))).getSingle();
+    return GameSessionEntity(
+      id: result.id,
+      sessionName: result.sessionName,
+      playerX: result.playerX,
+      playerO: result.playerO,
+      gameMode: result.gameMode,
+      result: result.result,
+      playedAt: result.playedAt,
+    );
   }
 
   @override
-  Future<List<PlayerEntity>> getPlayersByRanking() async {
-    // Wins descending, then fewer losses, then name.
-    final result =
-        await (_db.select(_db.playersTable)..orderBy([
-              (t) => OrderingTerm.desc(t.wins),
-              (t) => OrderingTerm.asc(t.losses),
-              (t) => OrderingTerm.asc(t.name),
-            ]))
-            .get();
-
-    return result
-        .map(
-          (row) => PlayerEntity(
-            id: row.id,
-            name: row.name,
-            games: row.games,
-            wins: row.wins,
-            losses: row.losses,
-            draws: row.games - row.wins - row.losses,
-          ),
-        )
-        .toList();
-  }
-
-  @override
-  Stream<List<PlayerEntity>> watchPlayersByRanking() {
-    return (_db.select(_db.playersTable)
-      ..orderBy([
-            (t) => OrderingTerm.desc(t.wins),
-            (t) => OrderingTerm.asc(t.losses),
-            (t) => OrderingTerm.asc(t.name),
-      ]))
-        .watch()
-        .map(
-          (rows) => rows
+  Stream<List<GameSessionEntity>> watchSessions() {
+    return (_appDatabase.select(
+      _appDatabase.gameSessionsTable,
+    )..orderBy([(t) => OrderingTerm.desc(t.playedAt)])).watch().map(
+      (event) => event
           .map(
-            (row) => PlayerEntity(
-          id: row.id,
-          name: row.name,
-          games: row.games,
-          wins: row.wins,
-          losses: row.losses,
-          draws: drawsFor(row),
-        ),
-      )
+            (data) => GameSessionEntity(
+              id: data.id,
+              sessionName: data.sessionName,
+              playerX: data.playerX,
+              playerO: data.playerO,
+              gameMode: data.gameMode,
+              result: data.result,
+              playedAt: data.playedAt,
+            ),
+          )
           .toList(),
     );
   }
 
   @override
-  Future<PlayerEntity?> getPlayer(int playerId) async {
-    final result = await (_db.select(
-      _db.playersTable,
-    )..where((t) => t.id.equals(playerId))).getSingleOrNull();
-    if (result != null) {
-      return PlayerEntity(
-        id: result.id,
-        name: result.name,
-        games: result.games,
-        wins: result.wins,
-        losses: result.losses,
-        draws: drawsFor(result),
-      );
-    } else {
-      return null;
-    }
-  }
-
-  int drawsFor(PlayersTableData player) =>
-      player.games - player.wins - player.losses;
-
-  /// One row per unordered pair of players.
-  ///
-  /// Pair aggregate statistics combine all game modes. Individual modes
-  /// remain available on each GameSession.
-  @override
-  Future<List<PlayerPairEntity>> getPlayerPairs() async {
-    final result = await (_db.select(
-      _db.playerPairsTable,
-    )..orderBy([(t) => OrderingTerm.desc(t.lastPlayedAt)])).get();
-    return result.map((row) {
-      return PlayerPairEntity(
-        id: row.id,
-        playerXId: row.player1Id,
-        playerOId: row.player2Id,
-        games: row.games,
-        player1Wins: row.player1Wins,
-        player2Wins: row.player2Wins,
-        draws: row.draws,
-        lastPlayedAt: row.lastPlayedAt!,
-      );
-    }).toList();
-  }
-
-  /// Returns the full chronological history for one pair.
-  @override
-  Future<List<GameSessionEntity>> getSessionsForPair(int pairId) async {
-    final result =
-        await (_db.select(_db.gameSessionsTable)
-              ..where((t) => t.playerPairId.equals(pairId))
-              ..orderBy([
-                (t) => OrderingTerm.desc(t.playedAt),
-                (t) => OrderingTerm.desc(t.id),
-              ]))
-            .get();
-    return result.map((row) {
-      return GameSessionEntity(
-        playerPairId: row.playerPairId,
-        result: row.result,
-        playedAt: row.playedAt,
-        gameMode: row.gameMode,
-      );
-    }).toList();
-  }
-
-  /// Records a finished game atomically.
-  ///
-  /// `winnerPlayerId == null` means draw. The winner must be one of the
-  /// two participants. A player cannot play against themselves.
-  ///
-  /// IMPORTANT: invoke once for each genuinely finished game, not on every
-  /// rebuild or repeated state emission.
-  @override
-  Future<int> recordFinishedGame({
-    required int playerXId,
-    required int playerOId,
-    required int? winnerPlayerId,
+  Future<int> createSession({
+    required String sessionName,
+    required String playerX,
+    required String playerO,
+    required GameResult winnerPlayer,
     required GameMode mode,
     DateTime? playedAt,
-  }) {
-    if (playerXId == playerOId) {
-      throw ArgumentError('A player cannot play against themselves.');
+  }) async {
+    final normalizedSessionName = sessionName.trim();
+    if (normalizedSessionName.isEmpty) {
+      throw ArgumentError.value(
+        sessionName,
+        'sessionName',
+        'Session name must not be empty.',
+      );
+    }
+    final normalizedPlayerX = playerX.trim();
+    if (normalizedPlayerX.isEmpty) {
+      throw ArgumentError.value(
+        playerX,
+        'playerX',
+        'Player X name must not be empty.',
+      );
+    }
+    final normalizedPlayerO = playerO.trim();
+    if (normalizedPlayerO.isEmpty) {
+      throw ArgumentError.value(
+        playerO,
+        'playerO',
+        'Player O name must not be empty.',
+      );
     }
 
-    if (winnerPlayerId != null &&
-        winnerPlayerId != playerXId &&
-        winnerPlayerId != playerOId) {
-      throw ArgumentError('Winner must be one of the two participants.');
-    }
-
-    final firstId = playerXId < playerOId ? playerXId : playerOId;
-    final secondId = playerXId < playerOId ? playerOId : playerXId;
-    final timestamp = playedAt ?? DateTime.now();
-
-    return _db.transaction(() async {
-      final firstPlayer = await (_db.select(
-        _db.playersTable,
-      )..where((t) => t.id.equals(firstId))).getSingleOrNull();
-      final secondPlayer = await (_db.select(
-        _db.playersTable,
-      )..where((t) => t.id.equals(secondId))).getSingleOrNull();
-
-      if (firstPlayer == null || secondPlayer == null) {
-        throw StateError('Both players must exist before recording a game.');
-      }
-
-      // Update player totals.
-      await (_db.update(
-        _db.playersTable,
-      )..where((t) => t.id.equals(firstId))).write(
-        PlayersTableCompanion(
-          games: Value(firstPlayer.games + 1),
-          wins: Value(firstPlayer.wins + (winnerPlayerId == firstId ? 1 : 0)),
-          losses: Value(
-            firstPlayer.losses + (winnerPlayerId == secondId ? 1 : 0),
+    return await _appDatabase
+        .into(_appDatabase.gameSessionsTable)
+        .insert(
+          GameSessionsTableCompanion.insert(
+            sessionName: normalizedSessionName,
+            playerX: normalizedPlayerX,
+            playerO: normalizedPlayerO,
+            result: winnerPlayer,
+            gameMode: mode,
+            playedAt: DateTime.now(),
           ),
-        ),
-      );
-
-      await (_db.update(
-        _db.playersTable,
-      )..where((t) => t.id.equals(secondId))).write(
-        PlayersTableCompanion(
-          games: Value(secondPlayer.games + 1),
-          wins: Value(secondPlayer.wins + (winnerPlayerId == secondId ? 1 : 0)),
-          losses: Value(
-            secondPlayer.losses + (winnerPlayerId == firstId ? 1 : 0),
-          ),
-        ),
-      );
-
-      // Find or create the canonical pair.
-      final existingPair =
-          await (_db.select(_db.playerPairsTable)..where(
-                (t) =>
-                    t.player1Id.equals(firstId) & t.player2Id.equals(secondId),
-              ))
-              .getSingleOrNull();
-
-      final pairId =
-          existingPair?.id ??
-          await _db
-              .into(_db.playerPairsTable)
-              .insert(
-                PlayerPairsTableCompanion.insert(
-                  player1Id: firstId,
-                  player2Id: secondId,
-                ),
-              );
-
-      final currentPair =
-          existingPair ??
-          await (_db.select(
-            _db.playerPairsTable,
-          )..where((t) => t.id.equals(pairId))).getSingle();
-
-      final result = winnerPlayerId == null
-          ? GameResult.draw
-          : winnerPlayerId == firstId
-          ? GameResult.player1Won
-          : GameResult.player2Won;
-
-      await (_db.update(
-        _db.playerPairsTable,
-      )..where((t) => t.id.equals(pairId))).write(
-        PlayerPairsTableCompanion(
-          games: Value(currentPair.games + 1),
-          player1Wins: Value(
-            currentPair.player1Wins + (result == GameResult.player1Won ? 1 : 0),
-          ),
-          player2Wins: Value(
-            currentPair.player2Wins + (result == GameResult.player2Won ? 1 : 0),
-          ),
-          draws: Value(currentPair.draws + (result == GameResult.draw ? 1 : 0)),
-          lastPlayedAt: Value(timestamp),
-        ),
-      );
-
-      // Store result relative to the canonical pair order.
-      return _db
-          .into(_db.gameSessionsTable)
-          .insert(
-            GameSessionsTableCompanion.insert(
-              playerPairId: pairId,
-              result: result,
-              gameMode: mode,
-              playedAt: timestamp,
-            ),
-          );
-    });
+        );
   }
 
-  /// Renaming a player does not break history because relationships use IDs.
   @override
-  Future<void> renamePlayer({
-    required int playerId,
+  Future<void> renameSession({
+    required int sessionId,
     required String newName,
   }) async {
-    final normalizedName = newName.trim();
-    if (normalizedName.isEmpty) {
-      throw ArgumentError.value(newName, 'newName', 'Name must not be empty.');
+    final normalizedNewName = newName.trim();
+    if (normalizedNewName.isEmpty) {
+      throw ArgumentError.value(newName, 'newName', 'New name must not be empty.');
     }
-
-    await (_db.update(_db.playersTable)..where((t) => t.id.equals(playerId)))
-        .write(PlayersTableCompanion(name: Value(normalizedName)));
+    await (_appDatabase.update(_appDatabase.gameSessionsTable)
+          ..where((tbl) => tbl.id.equals(sessionId)))
+        .write(GameSessionsTableCompanion(sessionName: Value(normalizedNewName)));
   }
 
   @override
-  Future<void> deletePlayer(int playerId) async {
-    await (_db.delete(
-      _db.playersTable,
-    )..where((t) => t.id.equals(playerId))).go();
-    // Foreign-key cascade removes pair records and their game history.
+  Future<void> renamePlayer({
+    required int sessionId,
+    required PlayerSymbol playerSymbol,
+    required String newName,
+  }) async {
+    final normalizedNewName = newName.trim();
+    if (normalizedNewName.isEmpty) {
+      throw ArgumentError.value(newName, 'newName', 'New name must not be empty.');
+    }
+    if (playerSymbol == PlayerSymbol.x) {
+      await (_appDatabase.update(_appDatabase.gameSessionsTable)
+            ..where((tbl) => tbl.id.equals(sessionId)))
+          .write(GameSessionsTableCompanion(playerX: Value(normalizedNewName)));
+    } else if (playerSymbol == PlayerSymbol.o) {
+      await (_appDatabase.update(_appDatabase.gameSessionsTable)
+            ..where((tbl) => tbl.id.equals(sessionId)))
+          .write(GameSessionsTableCompanion(playerO: Value(normalizedNewName)));
+    }
+  }
+
+  @override
+  Future<void> updateSession({required GameSessionEntity session}) async {
+    final normalizedSessionName = session.sessionName.trim();
+    if (normalizedSessionName.isEmpty) {
+      throw ArgumentError.value(
+        session.sessionName,
+        'sessionName',
+        'Session name must not be empty.',
+      );
+    }
+    final normalizedPlayerX = session.playerX.trim();
+    if (normalizedPlayerX.isEmpty) {
+      throw ArgumentError.value(
+        session.playerX,
+        'playerX',
+        'Player X name must not be empty.',
+      );
+    }
+    final normalizedPlayerO = session.playerO.trim();
+    if (normalizedPlayerO.isEmpty) {
+      throw ArgumentError.value(
+        session.playerO,
+        'playerO',
+        'Player O name must not be empty.',
+      );
+    }
+    await (_appDatabase.update(
+      _appDatabase.gameSessionsTable,
+    )..where((tbl) => tbl.id.equals(session.id))).write(
+      GameSessionsTableCompanion(
+        sessionName: Value(normalizedSessionName),
+        playerX: Value(normalizedPlayerX),
+        playerO: Value(normalizedPlayerO),
+      ),
+    );
+  }
+
+  @override
+  Future<void> deleteSession(int sessionId) {
+    return (_appDatabase.delete(
+      _appDatabase.gameSessionsTable,
+    )..where((tbl) => tbl.id.equals(sessionId))).go();
   }
 }

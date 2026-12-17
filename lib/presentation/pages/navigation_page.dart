@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../generated/slang/slang.g.dart';
 import '../../utils/theme_extension.dart';
 
 class NavigationPage extends StatelessWidget {
@@ -15,31 +16,25 @@ class NavigationPage extends StatelessWidget {
       body: navigationShell,
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: navigationShell.currentIndex,
+        selectedItemColor: colorScheme.primary,
+        unselectedItemColor: colorScheme.onSurfaceVariant,
+        showUnselectedLabels: true,
         onTap: (value) => navigationShell.goBranch(value),
         items: [
           BottomNavigationBarItem(
             // icon: AppAssets.icons.bottomBar.shop.svg(),
-            // label: context.t.home.title,
             icon: Icon(Icons.home, color: colorScheme.primary),
-            label: 'Grid',
-          ),
-          BottomNavigationBarItem(
-            // icon: AppAssets.icons.bottomBar.explore.svg(),
-            // label: context.t.explore.title,
-            icon: Icon(Icons.bar_chart, color: colorScheme.primary),
-            label: 'Chart',
+            label: context.t.navigation.grid,
           ),
           BottomNavigationBarItem(
             // icon: AppAssets.icons.bottomBar.cart.svg(),
-            // label: context.t.cart.title,
             icon: Icon(Icons.access_time, color: colorScheme.primary),
-            label: 'History',
+            label: context.t.navigation.history,
           ),
           BottomNavigationBarItem(
             // icon: AppAssets.icons.bottomBar.account.svg(),
-            // label: context.t.profile.title,
             icon: Icon(Icons.settings, color: colorScheme.primary),
-            label: 'Settings',
+            label: context.t.navigation.settings,
           ),
         ],
       ),

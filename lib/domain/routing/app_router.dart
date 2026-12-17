@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import '../../presentation/pages/home/home_page.dart';
 import '../../presentation/pages/history/history_page.dart';
 import '../../presentation/pages/settings/settings_page.dart';
-import '../../presentation/pages/statics/statics_page.dart';
 import '../../presentation/pages/navigation_page.dart';
 
 part 'route_name.dart';
@@ -21,44 +20,6 @@ class AppRouter {
       //   builder: (context, state) => const SplashPage(),
       // ),
 
-      // /// Auth
-      // // On boarding start to enter
-      // GoRoute(
-      //   name: RouteName.onboarding,
-      //   path: RoutePath.onboarding,
-      //   builder: (context, state) => const OnBoardingPage(),
-      // ),
-      // // Auth page is select log in or sign up
-      // GoRoute(
-      //   name: RouteName.auth,
-      //   path: RoutePath.auth,
-      //   builder: (context, state) => const AuthPage(),
-      // ),
-      // // LogIn page if user already have account
-      // GoRoute(
-      //   name: RouteName.logIn,
-      //   path: RoutePath.logIn,
-      //   builder: (context, state) => const LogInPage(),
-      // ),
-      // // SignUp page if user don't have account
-      // GoRoute(
-      //   name: RouteName.signUp,
-      //   path: RoutePath.signUp,
-      //   builder: (context, state) => const SignUpPage(),
-      // ),
-      // // Send otp page for sign up
-      // // GoRoute(
-      // //   name: RouteName.sendOTP,
-      // //   path: RoutePath.sendOTP,
-      // //   builder: (context, state) => const SendOtpPage(),
-      // // ),
-      // // Verification page for sign up
-      // // GoRoute(
-      // //   name: RouteName.verification,
-      // //   path: RoutePath.verification,
-      // //   builder: (context, state) => const VerificationPage(),
-      // // ),
-
       /// Main Routes
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -71,15 +32,6 @@ class AppRouter {
                 name: RouteName.home,
                 path: RoutePath.home,
                 builder: (context, state) => const HomePage(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                name: RouteName.statics,
-                path: RoutePath.statics,
-                builder: (context, state) => const StaticsPage(),
               ),
             ],
           ),
@@ -103,18 +55,6 @@ class AppRouter {
           ),
         ],
       ),
-
-      /// Other Routes
-      // GoRoute(
-      //   name: RouteName.search,
-      //   path: RoutePath.search,
-      //   builder: (context, state) => const SearchPage(),
-      // ),
-      // GoRoute(
-      //   name: RouteName.selectLocation,
-      //   path: RoutePath.selectLocation,
-      //   builder: (context, state) => const SplashPage(),
-      // ),
     ],
   );
 }

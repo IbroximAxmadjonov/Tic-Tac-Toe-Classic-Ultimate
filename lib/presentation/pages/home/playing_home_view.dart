@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tic_tac_toe/generated/slang/slang.g.dart';
 
 import '../../../domain/constants/enums.dart';
 import '../../manager/home_bloc/home_bloc.dart';
@@ -21,7 +22,8 @@ class PlayingHomeView extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: MainAxisSize.max,
+          mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // ── Заголовок ──────────────────────────────────────────────────
@@ -31,17 +33,17 @@ class PlayingHomeView extends StatelessWidget {
             // ── Статус игры ────────────────────────────────────────────────
             SectionCard(
               icon: Icons.person_rounded,
-              title: 'Статус игры',
+              title: context.t.game.status,
               child: Row(
                 children: [
                   // Текущий игрок
                   Expanded(
                     child: _StatChip(
                       icon: Icons.sports_esports_rounded,
-                      label: 'Ходит',
+                      label: context.t.game.current_turn,
                       value: gameState.currentSymbol == PlayerSymbol.x
-                          ? state.playerX.name
-                          : state.playerO.name,
+                          ? state.playerX
+                          : state.playerO,
                       color: colorScheme.primary,
                     ),
                   ),
@@ -50,7 +52,7 @@ class PlayingHomeView extends StatelessWidget {
                   Expanded(
                     child: _StatChip(
                       icon: Icons.tag_rounded,
-                      label: 'Ходов',
+                      label: context.t.game.moves,
                       value: '${gameState.moveCount}',
                       color: colorScheme.secondary,
                     ),
@@ -63,7 +65,7 @@ class PlayingHomeView extends StatelessWidget {
             // ── Игровое поле ───────────────────────────────────────────────
             SectionCard(
               icon: Icons.grid_on_rounded,
-              title: 'Игровое поле',
+              title: context.t.game.board,
               child: BigGridWidget(
                 gridItems: state.gridItems,
                 permissionBigGridItems: gameState.permissibleBigGrid,
@@ -88,8 +90,8 @@ class PlayingHomeView extends StatelessWidget {
                   context.read<HomeBloc>().add(RestartGameHomeEvent());
                 },
                 icon: const Icon(Icons.replay_rounded, size: 22),
-                label: const Text(
-                  'Restart Game',
+                label: Text(
+                  context.t.game.restart_game,
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
                 style: ElevatedButton.styleFrom(
@@ -114,7 +116,7 @@ class PlayingHomeView extends StatelessWidget {
                   color: colorScheme.onSurface,
                 ),
                 label: Text(
-                  'Reset to Menu',
+                  context.t.game.reset_to_menu,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,

@@ -6,9 +6,15 @@ import 'widgets.dart';
 class SavingGameWidget extends StatelessWidget {
   final SaveGame selectedSaveGame;
   final ValueChanged<SaveGame> onSaveGameChanged;
+  final String title;
+  final String subtitleYes;
+  final String subtitleNo;
 
   const SavingGameWidget({
     super.key,
+    required this.title,
+    required this.subtitleYes,
+    required this.subtitleNo,
     required this.selectedSaveGame,
     required this.onSaveGameChanged,
   });
@@ -17,12 +23,12 @@ class SavingGameWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return SectionCard(
       icon: Icons.bookmark_border_rounded,
-      title: 'Save Game',
+      title: title,
       child: Row(
         children: [
           Expanded(
             child: _SaveGameTile(
-              label: 'No',
+              label: subtitleNo,
               icon: Icons.close_rounded,
               value: SaveGame.no,
               isSelected: selectedSaveGame == SaveGame.no,
@@ -34,7 +40,7 @@ class SavingGameWidget extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: _SaveGameTile(
-              label: 'Yes',
+              label: subtitleYes,
               icon: Icons.check_rounded,
               value: SaveGame.yes,
               isSelected: selectedSaveGame == SaveGame.yes,

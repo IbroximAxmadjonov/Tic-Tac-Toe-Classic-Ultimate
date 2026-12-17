@@ -43,13 +43,13 @@ class BigGridWidget extends StatelessWidget {
             ),
           ),
           alignment: Alignment.center,
-          child: gridItems.bigGridItems[indexOfBigGrid] != ''
+          child: gridItems.bigGridItems[indexOfBigGrid] != PlayerSymbol.empty
               ? Stack(
                   alignment: Alignment.center,
                   children: [
                     Center(
                       child: Text(
-                        gridItems.bigGridItems[indexOfBigGrid],
+                        gridItems.bigGridItems[indexOfBigGrid].name,
                         style: TextStyle(color: Colors.green, fontSize: 95),
                       ),
                     ),
@@ -76,7 +76,7 @@ class SmallGridWidget extends StatelessWidget {
   final int itemCount;
   final int crossAxisCount;
   final int indexOfBigGrid;
-  final List<String> symbol;
+  final List<PlayerSymbol> symbol;
   final Function(int indexOfBigGrid, int indexOfSmallGrid) onTapped;
 
   @override
@@ -97,7 +97,7 @@ class SmallGridWidget extends StatelessWidget {
             alignment: Alignment.center,
             child: Center(
               child: Text(
-                symbol[indexOfSmallGrid],
+                symbol[indexOfSmallGrid].name,
                 style: TextStyle(color: Colors.black, fontSize: 20),
               ),
             ),

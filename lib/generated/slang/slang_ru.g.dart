@@ -51,10 +51,15 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// ru: 'Заново'
 	String get restart => 'Заново';
 
-	/// ru: 'Режим'
-	String get mode => 'Режим';
-
 	late final Translations$settings$ru settings = Translations$settings$ru._(_root);
+	late final Translations$common$ru common = Translations$common$ru._(_root);
+	late final Translations$app$ru app = Translations$app$ru._(_root);
+	late final Translations$navigation$ru navigation = Translations$navigation$ru._(_root);
+	late final Translations$game_modes$ru game_modes = Translations$game_modes$ru._(_root);
+	late final Translations$setup$ru setup = Translations$setup$ru._(_root);
+	late final Translations$game$ru game = Translations$game$ru._(_root);
+	late final Translations$game_over$ru game_over = Translations$game_over$ru._(_root);
+	late final Translations$history$ru history = Translations$history$ru._(_root);
 }
 
 // Path: settings
@@ -80,6 +85,180 @@ class Translations$settings$ru {
 	late final Translations$settings$theme$ru theme = Translations$settings$theme$ru._(_root);
 	late final Translations$settings$audio$ru audio = Translations$settings$audio$ru._(_root);
 	late final Translations$settings$about$ru about = Translations$settings$about$ru._(_root);
+}
+
+// Path: common
+class Translations$common$ru {
+	Translations$common$ru._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ru: 'Да'
+	String get yes => 'Да';
+
+	/// ru: 'Нет'
+	String get no => 'Нет';
+}
+
+// Path: app
+class Translations$app$ru {
+	Translations$app$ru._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ru: 'Крестики-нолики'
+	String get title => 'Крестики-нолики';
+
+	/// ru: 'Классика и Ультимейт'
+	String get subtitle => 'Классика и Ультимейт';
+
+	/// ru: 'Крестики-нолики: Классика и Ультимейт'
+	String get full_title => 'Крестики-нолики: Классика и Ультимейт';
+}
+
+// Path: navigation
+class Translations$navigation$ru {
+	Translations$navigation$ru._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ru: 'Поле'
+	String get grid => 'Поле';
+
+	/// ru: 'История'
+	String get history => 'История';
+
+	/// ru: 'Настройки'
+	String get settings => 'Настройки';
+}
+
+// Path: game_modes
+class Translations$game_modes$ru {
+	Translations$game_modes$ru._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ru: 'Классический'
+	String get classic => 'Классический';
+
+	/// ru: 'Ультимейт'
+	String get ultimate => 'Ультимейт';
+
+	/// ru: 'Расширенный'
+	String get expanded => 'Расширенный';
+
+	/// ru: 'Три в ряд'
+	String get three_in_a_row => 'Три в ряд';
+}
+
+// Path: setup
+class Translations$setup$ru {
+	Translations$setup$ru._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ru: 'Режим'
+	String get mode => 'Режим';
+
+	/// ru: 'Сохранить игру'
+	String get save_game => 'Сохранить игру';
+
+	/// ru: 'Игроки'
+	String get players => 'Игроки';
+
+	/// ru: 'Игрок X'
+	String get player_x => 'Игрок X';
+
+	/// ru: 'Игрок O'
+	String get player_o => 'Игрок O';
+
+	/// ru: 'Игрок 1 (X)'
+	String get player_1_x => 'Игрок 1 (X)';
+
+	/// ru: 'Игрок 2 (O)'
+	String get player_2_o => 'Игрок 2 (O)';
+
+	/// ru: 'Имя игрока'
+	String get player_name_hint => 'Имя игрока';
+
+	/// ru: 'Очистить игрока'
+	String get clear_player => 'Очистить игрока';
+
+	/// ru: 'Выберите обоих игроков перед началом игры.'
+	String get select_both_players => 'Выберите обоих игроков перед началом игры.';
+}
+
+// Path: game
+class Translations$game$ru {
+	Translations$game$ru._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ru: 'Статус игры'
+	String get status => 'Статус игры';
+
+	/// ru: 'Ходит'
+	String get current_turn => 'Ходит';
+
+	/// ru: 'Ходов'
+	String get moves => 'Ходов';
+
+	/// ru: 'Игровое поле'
+	String get board => 'Игровое поле';
+
+	/// ru: 'Начать заново'
+	String get restart_game => 'Начать заново';
+
+	/// ru: 'Выйти в меню'
+	String get reset_to_menu => 'Выйти в меню';
+}
+
+// Path: game_over
+class Translations$game_over$ru {
+	Translations$game_over$ru._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ru: 'Победил $player'
+	String winner({required Object player}) => 'Победил ${player}';
+
+	/// ru: 'Ничья!'
+	String get draw => 'Ничья!';
+
+	/// ru: 'Ходов: $count'
+	String moves_count({required Object count}) => 'Ходов: ${count}';
+}
+
+// Path: history
+class Translations$history$ru {
+	Translations$history$ru._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ru: 'История игр'
+	String get title => 'История игр';
+
+	/// ru: 'Результат'
+	String get result => 'Результат';
+
+	/// ru: 'Ничья'
+	String get draw => 'Ничья';
 }
 
 // Path: settings.theme
@@ -174,7 +353,6 @@ extension on Translations {
 			'player' => 'Игрок',
 			'start' => 'Начать',
 			'restart' => 'Заново',
-			'mode' => 'Режим',
 			'settings.title' => 'Найстройки',
 			'settings.select_mode' => 'Выберите режима',
 			'settings.selected_size' => 'Выбранный размер',
@@ -190,6 +368,40 @@ extension on Translations {
 			'settings.audio.vibration.subtitle' => 'Тактильный отклик при нажатиях',
 			'settings.about.title' => 'Об игре',
 			'settings.about.version' => 'Версия 1.0.0',
+			'common.yes' => 'Да',
+			'common.no' => 'Нет',
+			'app.title' => 'Крестики-нолики',
+			'app.subtitle' => 'Классика и Ультимейт',
+			'app.full_title' => 'Крестики-нолики: Классика и Ультимейт',
+			'navigation.grid' => 'Поле',
+			'navigation.history' => 'История',
+			'navigation.settings' => 'Настройки',
+			'game_modes.classic' => 'Классический',
+			'game_modes.ultimate' => 'Ультимейт',
+			'game_modes.expanded' => 'Расширенный',
+			'game_modes.three_in_a_row' => 'Три в ряд',
+			'setup.mode' => 'Режим',
+			'setup.save_game' => 'Сохранить игру',
+			'setup.players' => 'Игроки',
+			'setup.player_x' => 'Игрок X',
+			'setup.player_o' => 'Игрок O',
+			'setup.player_1_x' => 'Игрок 1 (X)',
+			'setup.player_2_o' => 'Игрок 2 (O)',
+			'setup.player_name_hint' => 'Имя игрока',
+			'setup.clear_player' => 'Очистить игрока',
+			'setup.select_both_players' => 'Выберите обоих игроков перед началом игры.',
+			'game.status' => 'Статус игры',
+			'game.current_turn' => 'Ходит',
+			'game.moves' => 'Ходов',
+			'game.board' => 'Игровое поле',
+			'game.restart_game' => 'Начать заново',
+			'game.reset_to_menu' => 'Выйти в меню',
+			'game_over.winner' => ({required Object player}) => 'Победил ${player}',
+			'game_over.draw' => 'Ничья!',
+			'game_over.moves_count' => ({required Object count}) => 'Ходов: ${count}',
+			'history.title' => 'История игр',
+			'history.result' => 'Результат',
+			'history.draw' => 'Ничья',
 			_ => null,
 		};
 	}

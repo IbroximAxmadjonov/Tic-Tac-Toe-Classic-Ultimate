@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../generated/slang/slang.g.dart';
+
 import 'widgets.dart';
 
 class GridSizeSelectorWidget extends StatelessWidget {
+  final String title;
   final bool isVisible;
   final int selectedSize;
   final ValueChanged<int> onSizeChanged;
@@ -10,6 +11,7 @@ class GridSizeSelectorWidget extends StatelessWidget {
 
   const GridSizeSelectorWidget({
     super.key,
+    required this.title,
     required this.isVisible,
     required this.selectedSize,
     required this.onSizeChanged,
@@ -27,7 +29,7 @@ class GridSizeSelectorWidget extends StatelessWidget {
         padding: const EdgeInsets.only(top: 14.0),
         child: SectionCard(
           icon: Icons.straighten_rounded,
-          title: context.t.settings.selected_size,
+          title: title,
           child: Row(
             children: [
               for (int i = 0; i < availableSizes.length; i++) ...[

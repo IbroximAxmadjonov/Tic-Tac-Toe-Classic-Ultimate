@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 class HomeHeaderTitleWidget extends StatelessWidget {
-  const HomeHeaderTitleWidget({super.key});
+  const HomeHeaderTitleWidget({super.key, required this.title, required this.subtitle});
+
+  final String title;
+  final String subtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +19,7 @@ class HomeHeaderTitleWidget extends StatelessWidget {
         runSpacing: 4,
         children: [
           Text(
-            'Tic Tac Toe',
+            title,
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w800,
               letterSpacing: -0.5,
@@ -34,7 +37,7 @@ class HomeHeaderTitleWidget extends StatelessWidget {
               ),
             ),
             child: Text(
-              'Classic & Ultimate',
+              subtitle,
               style: theme.textTheme.labelMedium?.copyWith(
                 color: colorScheme.primary,
                 fontWeight: FontWeight.w600,

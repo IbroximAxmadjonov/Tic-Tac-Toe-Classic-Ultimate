@@ -1,11 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:tic_tac_toe/presentation/manager/home_bloc/home_bloc.dart';
+import '../../../domain/constants/enums.dart';
+import '../../../generated/slang/slang.g.dart';
+import '../../manager/home_bloc/home_bloc.dart';
 
 class GameOverHomeView extends StatelessWidget {
   final HomeFinishedState state;
 
   const GameOverHomeView({super.key, required this.state});
+
+  String _gameResult(GameResult result, BuildContext context) {
+    return switch (result) {
+      GameResult.playerXWon => context.t.game_over.winner(player: state.playerX),
+      GameResult.playerOWon => context.t.game_over.winner(player: state.playerO),
+      GameResult.draw => context.t.game_over.draw,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,26 +28,26 @@ class GameOverHomeView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Text(
-              state.winnerPlayer != null
-                  ? 'Победил ${state.winnerPlayer!.name}'
-                  : 'Ничья!',
-            ),
+            Text(_gameResult(state.winnerPlayer, context)),
             const SizedBox(height: 20),
-            Text('Ходов ${state.gameState.moveCount}'),
+            Text(
+              context.t.game_over.moves_count(
+                count: state.gameState.moveCount.toString(),
+              ),
+            ),
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: () {
                 context.read<HomeBloc>().add(FinishAndRestartGameHomeEvent());
               },
-              child: const Text('Restart Game'),
+              child: Text(context.t.game.restart_game),
             ),
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: () {
                 context.read<HomeBloc>().add(FinishAndExitGameHomeEvent());
               },
-              child: const Text('Reset to Menu'),
+              child: Text(context.t.game.reset_to_menu),
             ),
           ],
         ),

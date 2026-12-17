@@ -26,6 +26,11 @@ class SettingsPage extends StatelessWidget {
                 children: [
                   // ================= Настройки игры =================
                   ModeSelectorWidget(
+                    title: context.t.setup.mode,
+                    subtitleClassic: context.t.game_modes.classic,
+                    subtitleUltimate: context.t.game_modes.ultimate,
+                    subtitleExpanded: context.t.game_modes.expanded,
+                    subtitleThreeInARow: context.t.game_modes.three_in_a_row,
                     selectedMode: state.gameMode,
                     onModeChanged: (value) {
                       context.read<SettingBloc>().add(
@@ -34,6 +39,7 @@ class SettingsPage extends StatelessWidget {
                     },
                   ),
                   GridSizeSelectorWidget(
+                    title: context.t.settings.selected_size,
                     isVisible:
                     state.gameMode == GameMode.threeInARow ||
                         state.gameMode == GameMode.expanded,

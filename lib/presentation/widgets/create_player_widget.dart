@@ -1,69 +1,90 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/constants/enums.dart';
 import '../../utils/theme_extension.dart';
 
 class CreatePlayerWidget extends StatelessWidget {
-  CreatePlayerWidget({super.key, required this.onPlayerCreated});
+  const CreatePlayerWidget({
+    super.key,
+    required this.title,
+    required this.hintText,
+    required this.tooltipText,
+    required this.playerController,
+    required this.playerSymbol,
+  });
 
-  final TextEditingController _newPlayerController = TextEditingController();
-  final Function(String) onPlayerCreated;
-
-  void _onCreatePlayer(BuildContext context) {
-    final name = _newPlayerController.text.trim();
-    if (name.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Enter a player name.')));
-      return;
-    }
-    // context.read<HomeBloc>().add(CreatePlayerHomeEvent(name: name));
-    onPlayerCreated(name);
-    _newPlayerController.clear();
-    // Убираем фокус с поля ввода.
-    FocusScope.of(context).unfocus();
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('Player "$name" created!')));
-  }
+  final String title;
+  final String hintText;
+  final String tooltipText;
+  final TextEditingController playerController;
+  final PlayerSymbol playerSymbol;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          'Create a new player',
-          style: context.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      decoration: BoxDecoration(
+        color: context.colorScheme.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.colorScheme.outlineVariant),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.person_rounded,
+            color: playerSymbol == PlayerSymbol.x
+                ? context.colorScheme.primary
+                : context.colorScheme.secondary,
           ),
-        ),
-        const SizedBox(height: 10),
-        TextField(
-          controller: _newPlayerController,
-          textCapitalization: TextCapitalization.words,
-          onSubmitted: (_) => _onCreatePlayer(context),
-          decoration: InputDecoration(
-            hintText: 'New player name',
-            prefixIcon: const Icon(Icons.person_add_alt_1_rounded),
-            suffixIcon: IconButton(
-              tooltip: 'Create player',
-              icon: const Icon(Icons.add_circle_outline_rounded),
-              onPressed: () => _onCreatePlayer(context),
-            ),
-            filled: true,
-            fillColor: context.colorScheme.surface,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: context.colorScheme.outlineVariant),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: context.colorScheme.primary, width: 1.6),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: context.textTheme.labelMedium?.copyWith(
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                TextField(
+                  controller: playerController,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(
+                    hintText: hintText,
+                    suffixIcon: IconButton(
+                      tooltip: tooltipText,
+                      icon: Icon(Icons.delete, color: context.colorScheme.error,),
+                      color: Colors.transparent,
+                      onPressed: () => playerController.clear(),
+                    ),
+                    suffixIconColor: Colors.transparent,
+                    filled: true,
+                    fillColor: context.colorScheme.surface,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: context.colorScheme.outlineVariant,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: context.colorScheme.primary,
+                        width: 1.6,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

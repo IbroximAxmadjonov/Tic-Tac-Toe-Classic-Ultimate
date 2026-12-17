@@ -37,12 +37,12 @@ class AppTheme {
           backgroundColor: colorScheme.primary,
           disabledForegroundColor: colorScheme.outline,
           disabledBackgroundColor: colorScheme.onSurfaceVariant,
-          overlayColor: colorScheme.primary.withAlpha(1),
+          // overlayColor: colorScheme.primary.withAlpha(1),
           textStyle: textTheme.bodyMedium,
           padding: EdgeInsets.symmetric(vertical: 10.h),
           fixedSize: Size(350.w, 60.h),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(19.r),
+            borderRadius: BorderRadius.circular(20.r),
           ),
           alignment: Alignment.center,
         ),
@@ -55,12 +55,12 @@ class AppTheme {
           backgroundColor: colorScheme.primary,
           disabledForegroundColor: colorScheme.outline,
           disabledBackgroundColor: colorScheme.onSurfaceVariant,
-          overlayColor: colorScheme.primary.withAlpha(1),
+          // overlayColor: colorScheme.primary.withAlpha(1),
           iconSize: 24.sp,
-          padding: EdgeInsets.symmetric(vertical: 24.5.h),
+          padding: EdgeInsets.all(8),
           fixedSize: Size(45.67.r, 45.67.r),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(17.r),
+            borderRadius: BorderRadius.circular(16.r),
           ),
           alignment: Alignment.center,
         ),
@@ -81,9 +81,9 @@ class AppTheme {
       /// ================= Card =================
       cardTheme: CardThemeData(
         color: colorScheme.surface,
-        margin: EdgeInsetsGeometry.all(2.r),
+        margin: EdgeInsets.all(2.r),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadiusGeometry.circular(18.r),
+          borderRadius: BorderRadiusGeometry.circular(20.r),
           side: BorderSide(color: colorScheme.outline, width: 1),
         ),
         elevation: 0,
@@ -102,6 +102,8 @@ class AppTheme {
         selectedItemColor: colorScheme.primary,
         unselectedItemColor: colorScheme.onSurfaceVariant,
         selectedLabelStyle: textTheme.labelSmall,
+        unselectedLabelStyle: textTheme.labelSmall,
+        elevation: 0,
       ),
 
       /// ================= Input =================
@@ -126,7 +128,7 @@ class AppTheme {
         focusedErrorBorder: UnderlineInputBorder(
           borderSide: BorderSide(color: colorScheme.error, width: 2),
         ),
-        contentPadding: EdgeInsets.symmetric(vertical: 10.h),
+        contentPadding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 5.w),
       ),
     );
   }

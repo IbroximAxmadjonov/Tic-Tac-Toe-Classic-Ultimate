@@ -2,7 +2,6 @@
   "player": "Игрок",
   "start": "Начать",
   "restart": "Заново",
-  "mode": "Режим",
   "settings": {
     "title": "Найстройки",
     "select_mode": "Выберите режима",
@@ -29,5 +28,55 @@
       "title": "Об игре",
       "version": "Версия 1.0.0"
     }
+  },
+  "common": {
+    "yes": "Да",
+    "no": "Нет"
+  },
+  "app": {
+    "title": "Крестики-нолики",
+    "subtitle": "Классика и Ультимейт",
+    "full_title": "Крестики-нолики: Классика и Ультимейт"
+  },
+  "navigation": {
+    "grid": "Поле",
+    "history": "История",
+    "settings": "Настройки"
+  },
+  "game_modes": {
+    "classic": "Классический",
+    "ultimate": "Ультимейт",
+    "expanded": "Расширенный",
+    "three_in_a_row": "Три в ряд"
+  },
+  "setup": {
+    "mode": "Режим",
+    "save_game": "Сохранить игру",
+    "players": "Игроки",
+    "player_x": "Игрок X",
+    "player_o": "Игрок O",
+    "player_1_x": "Игрок 1 (X)",
+    "player_2_o": "Игрок 2 (O)",
+    "player_name_hint": "Имя игрока",
+    "clear_player": "Очистить игрока",
+    "select_both_players": "Выберите обоих игроков перед началом игры."
+  },
+  "game": {
+    "status": "Статус игры",
+    "current_turn": "Ходит",
+    "moves": "Ходов",
+    "board": "Игровое поле",
+    "restart_game": "Начать заново",
+    "reset_to_menu": "Выйти в меню"
+  },
+  "game_over": {
+    "winner": "Победил $player",
+    "draw": "Ничья!",
+    "moves_count": "Ходов: $count"
+  },
+  "history": {
+    "title": "История игр",
+    "result": "Результат",
+    "draw": "Ничья"
   }
 }

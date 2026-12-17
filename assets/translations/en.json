@@ -2,7 +2,6 @@
   "player": "Player",
   "start": "Start",
   "restart": "Restart",
-  "mode": "Mode",
   "settings": {
     "title": "Settings",
     "select_mode": "Select mode",
@@ -29,5 +28,55 @@
       "title": "About",
       "version": "Version 1.0.0"
     }
+  },
+  "common": {
+    "yes": "Yes",
+    "no": "No"
+  },
+  "app": {
+    "title": "Tic Tac Toe",
+    "subtitle": "Classic & Ultimate",
+    "full_title": "Tic Tac Toe: Classic & Ultimate"
+  },
+  "navigation": {
+    "grid": "Grid",
+    "history": "History",
+    "settings": "Settings"
+  },
+  "game_modes": {
+    "classic": "Classic",
+    "ultimate": "Ultimate",
+    "expanded": "Expanded",
+    "three_in_a_row": "Three in a row"
+  },
+  "setup": {
+    "mode": "Mode",
+    "save_game": "Save Game",
+    "players": "Players",
+    "player_x": "Player X",
+    "player_o": "Player O",
+    "player_1_x": "Player 1 (X)",
+    "player_2_o": "Player 2 (O)",
+    "player_name_hint": "Player name",
+    "clear_player": "Clear player",
+    "select_both_players": "Select both players before starting the game."
+  },
+  "game": {
+    "status": "Game Status",
+    "current_turn": "Turn",
+    "moves": "Moves",
+    "board": "Game Board",
+    "restart_game": "Restart Game",
+    "reset_to_menu": "Reset to Menu"
+  },
+  "game_over": {
+    "winner": "$player won!",
+    "draw": "Draw!",
+    "moves_count": "Moves: $count"
+  },
+  "history": {
+    "title": "History Page",
+    "result": "Result",
+    "draw": "Draw"
   }
 }

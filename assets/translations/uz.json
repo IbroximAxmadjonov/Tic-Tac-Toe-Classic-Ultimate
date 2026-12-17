@@ -2,7 +2,6 @@
   "player": "O'yinchi",
   "start": "Boshlash",
   "restart": "Qayta boshlash",
-  "mode": "Rejim",
   "settings": {
     "title": "Sozlamalar",
     "select_mode": "Rejimni tanlang",
@@ -29,5 +28,55 @@
       "title": "O'yin haqida",
       "version": "Versiya 1.0.0"
     }
+  },
+  "common": {
+    "yes": "Ha",
+    "no": "Yo'q"
+  },
+  "app": {
+    "title": "X va O",
+    "subtitle": "Klassik va Ultimate",
+    "full_title": "X va O: Klassik va Ultimate"
+  },
+  "navigation": {
+    "grid": "Maydon",
+    "history": "Tarix",
+    "settings": "Sozlamalar"
+  },
+  "game_modes": {
+    "classic": "Klassik",
+    "ultimate": "Ultimate",
+    "expanded": "Kengaytirilgan",
+    "three_in_a_row": "Uchta bir qatorda"
+  },
+  "setup": {
+    "mode": "Rejim",
+    "save_game": "O'yinni saqlash",
+    "players": "O'yinchilar",
+    "player_x": "O'yinchi X",
+    "player_o": "O'yinchi O",
+    "player_1_x": "1-o'yinchi (X)",
+    "player_2_o": "2-o'yinchi (O)",
+    "player_name_hint": "O'yinchi ismi",
+    "clear_player": "O'yinchini tozalash",
+    "select_both_players": "O'yinni boshlashdan oldin ikkala o'yinchini ham tanlang."
+  },
+  "game": {
+    "status": "O'yin holati",
+    "current_turn": "Navbat",
+    "moves": "Yurishlar",
+    "board": "O'yin maydoni",
+    "restart_game": "O'yinni qayta boshlash",
+    "reset_to_menu": "Menyuga qaytish"
+  },
+  "game_over": {
+    "winner": "$player g'alaba qozondi!",
+    "draw": "Durang!",
+    "moves_count": "Yurishlar: $count"
+  },
+  "history": {
+    "title": "O'yinlar tarixi",
+    "result": "Natija",
+    "draw": "Durang"
   }
 }

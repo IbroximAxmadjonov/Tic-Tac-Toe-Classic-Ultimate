@@ -1,23 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:tic_tac_toe/generated/slang/slang.g.dart';
 
 import '../../../domain/constants/enums.dart';
 import '../../manager/home_bloc/home_bloc.dart';
 import '../../widgets/widgets.dart';
 
 class SetupHomeView extends StatelessWidget {
-  const SetupHomeView({super.key, required this.state});
+  SetupHomeView({super.key, required this.state});
 
   final HomeSetupState state;
+  final TextEditingController playerXController = TextEditingController();
+  final TextEditingController playerOController = TextEditingController();
 
   /// Валидация перед запуском игры.
-  bool _canStart() {
+  bool _canStart(BuildContext context) {
     if (state.saveGame == SaveGame.no) return true;
-    return state.selectedPlayerX != null && state.selectedPlayerO != null;
+    return playerXController.text.isNotEmpty && playerOController.text.isNotEmpty;
   }
 
   void _onStartPressed(BuildContext context) {
-    if (!_canStart()) {
+    if (!_canStart(context)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Select both players before starting the game.'),
@@ -31,8 +34,12 @@ class SetupHomeView extends StatelessWidget {
         gameMode: state.gameMode,
         selectedSize: state.selectedSize,
         saveGame: state.saveGame,
-        playerX: state.selectedPlayerX,
-        playerO: state.selectedPlayerO,
+        playerX: playerXController.text.isEmpty
+            ? context.t.setup.player_x
+            : playerXController.text,
+        playerO: playerOController.text.isEmpty
+            ? context.t.setup.player_o
+            : playerOController.text,
       ),
     );
   }
@@ -46,11 +53,19 @@ class SetupHomeView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const HomeHeaderTitleWidget(),
+              HomeHeaderTitleWidget(
+                title: context.t.app.title,
+                subtitle: context.t.app.subtitle,
+              ),
               const SizedBox(height: 20),
 
               // ── Select Mode ──────────────────────────────────────────────
               ModeSelectorWidget(
+                title: context.t.setup.mode,
+                subtitleClassic: context.t.game_modes.classic,
+                subtitleUltimate: context.t.game_modes.ultimate,
+                subtitleExpanded: context.t.game_modes.expanded,
+                subtitleThreeInARow: context.t.game_modes.three_in_a_row,
                 selectedMode: state.gameMode,
                 onModeChanged: (mode) {
                   context.read<HomeBloc>().add(
@@ -59,6 +74,7 @@ class SetupHomeView extends StatelessWidget {
                 },
               ),
               GridSizeSelectorWidget(
+                title: context.t.settings.selected_size,
                 isVisible:
                     state.gameMode == GameMode.expanded ||
                     state.gameMode == GameMode.threeInARow,
@@ -73,6 +89,9 @@ class SetupHomeView extends StatelessWidget {
 
               // ── Save Game ────────────────────────────────────────────────
               SavingGameWidget(
+                title: context.t.setup.save_game,
+                subtitleYes: context.t.common.yes,
+                subtitleNo: context.t.common.no,
                 selectedSaveGame: state.saveGame,
                 onSaveGameChanged: (saveGame) {
                   context.read<HomeBloc>().add(
@@ -91,66 +110,26 @@ class SetupHomeView extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 20.0),
                   child: SectionCard(
                     icon: Icons.group_rounded,
-                    title: 'Players',
+                    title: context.t.setup.players,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         // ── Player 1 (X) ─────────────────────────────────
-                        SelectPlayerWidget(
-                          players: state.playersList,
-                          player: state.selectedPlayerX,
-                          otherPlayer: state.selectedPlayerO,
-                          playerSymbol: PlayerSymbol.x,
-                          onPlayerSelected: (player) {
-                            context.read<HomeBloc>().add(
-                              AddPlayerToHomeEvent(
-                                playerSymbol: PlayerSymbol.x,
-                                player: player,
-                              ),
-                            );
-                          },
-                          onPlayerCleared: () {
-                            context.read<HomeBloc>().add(
-                              ClearPlayerHomeEvent(
-                                playerSymbol: PlayerSymbol.x,
-                              ),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 10),
-
-                        // ── Player 2 (O) ─────────────────────────────────
-                        SelectPlayerWidget(
-                          players: state.playersList,
-                          player: state.selectedPlayerO,
-                          otherPlayer: state.selectedPlayerX,
-                          playerSymbol: PlayerSymbol.o,
-                          onPlayerSelected: (player) {
-                            context.read<HomeBloc>().add(
-                              AddPlayerToHomeEvent(
-                                playerSymbol: PlayerSymbol.o,
-                                player: player,
-                              ),
-                            );
-                          },
-                          onPlayerCleared: () {
-                            context.read<HomeBloc>().add(
-                              ClearPlayerHomeEvent(
-                                playerSymbol: PlayerSymbol.o,
-                              ),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 18),
-                        const Divider(),
-                        const SizedBox(height: 10),
-                        // ── Create a new player ──────────────────────────
                         CreatePlayerWidget(
-                          onPlayerCreated: (name) {
-                            context.read<HomeBloc>().add(
-                              CreatePlayerHomeEvent(name: name),
-                            );
-                          },
+                          title: context.t.setup.player_1_x,
+                          hintText: context.t.setup.player_name_hint,
+                          tooltipText: context.t.setup.clear_player,
+                          playerController: playerXController,
+                          playerSymbol: PlayerSymbol.x,
+                        ),
+                        const SizedBox(height: 10),
+                        // ── Player 2 (O) ─────────────────────────────────
+                        CreatePlayerWidget(
+                          title: context.t.setup.player_2_o,
+                          hintText: context.t.setup.player_name_hint,
+                          tooltipText: context.t.setup.clear_player,
+                          playerController: playerOController,
+                          playerSymbol: PlayerSymbol.o,
                         ),
                       ],
                     ),
@@ -162,7 +141,10 @@ class SetupHomeView extends StatelessWidget {
               const SizedBox(height: 20),
 
               // ── Start Button ─────────────────────────────────────────────
-              StartButton(onPressed: () => _onStartPressed(context)),
+              StartButton(
+                label: context.t.start,
+                onPressed: () => _onStartPressed(context),
+              ),
 
               const SizedBox(height: 20),
             ],

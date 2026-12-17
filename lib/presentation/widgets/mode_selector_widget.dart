@@ -5,11 +5,21 @@ import '../../domain/constants/enums.dart';
 import 'widgets.dart';
 
 class ModeSelectorWidget extends StatelessWidget {
+  final String title;
+  final String subtitleClassic;
+  final String subtitleUltimate;
+  final String subtitleExpanded;
+  final String subtitleThreeInARow;
   final GameMode selectedMode;
   final ValueChanged<GameMode> onModeChanged;
 
   const ModeSelectorWidget({
     super.key,
+    required this.title,
+    required this.subtitleClassic,
+    required this.subtitleUltimate,
+    required this.subtitleExpanded,
+    required this.subtitleThreeInARow,
     required this.selectedMode,
     required this.onModeChanged,
   });
@@ -18,7 +28,7 @@ class ModeSelectorWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return SectionCard(
       icon: Icons.tune_rounded,
-      title: context.t.settings.select_mode,
+      title: context.t.setup.mode,
       child: Column(
         children: [
           Row(
@@ -26,7 +36,7 @@ class ModeSelectorWidget extends StatelessWidget {
               Expanded(
                 child: TileWidget(
                   value: GameMode.classic,
-                  title: 'Classic',
+                  title: subtitleClassic,
                   isSelected: selectedMode == GameMode.classic,
                   onSelected: (value) {
                     onModeChanged(value as GameMode);
@@ -37,7 +47,7 @@ class ModeSelectorWidget extends StatelessWidget {
               Expanded(
                 child: TileWidget(
                   value: GameMode.ultimate,
-                  title: 'Ultimate',
+                  title: subtitleUltimate,
                   isSelected: selectedMode == GameMode.ultimate,
                   onSelected: (value) {
                     onModeChanged(value as GameMode);
@@ -52,7 +62,7 @@ class ModeSelectorWidget extends StatelessWidget {
               Expanded(
                 child: TileWidget(
                   value: GameMode.expanded,
-                  title: 'Expanded',
+                  title: subtitleExpanded,
                   isSelected: selectedMode == GameMode.expanded,
                   onSelected: (value) {
                     onModeChanged(value as GameMode);
@@ -63,7 +73,7 @@ class ModeSelectorWidget extends StatelessWidget {
               Expanded(
                 child: TileWidget(
                   value: GameMode.threeInARow,
-                  title: 'Three in a row',
+                  title: subtitleThreeInARow,
                   isSelected: selectedMode == GameMode.threeInARow,
                   onSelected: (value) {
                     onModeChanged(value as GameMode);

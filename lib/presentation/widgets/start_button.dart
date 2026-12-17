@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 class StartButton extends StatelessWidget {
+  final String label;
   final VoidCallback onPressed;
 
-  const StartButton({super.key, required this.onPressed});
+  const StartButton({super.key, required this.label, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -13,8 +14,8 @@ class StartButton extends StatelessWidget {
       child: ElevatedButton.icon(
         onPressed: onPressed,
         icon: const Icon(Icons.play_arrow_rounded, size: 24),
-        label: const Text(
-          'Start',
+        label: Text(
+          label,
           style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
         ),
         style: ElevatedButton.styleFrom(
