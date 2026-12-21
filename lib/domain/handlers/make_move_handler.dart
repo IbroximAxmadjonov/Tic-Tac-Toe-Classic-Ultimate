@@ -99,7 +99,7 @@ MakeMoveResult makeMoveHandler({
   if (bigWinner == PlayerSymbol.x || bigWinner == PlayerSymbol.o) {
     return MoveFinished(
       gridItems: updatedGridItems,
-      gameState: updatedGameState,
+      gameState: updatedGameState.copyWith(gameStatus: GameStatus.finish),
       gameResult: bigWinner == PlayerSymbol.x
           ? GameResult.playerXWon
           : GameResult.playerOWon,
@@ -108,7 +108,7 @@ MakeMoveResult makeMoveHandler({
     // Ничья на всем поле
     return MoveFinished(
       gridItems: updatedGridItems,
-      gameState: updatedGameState,
+      gameState: updatedGameState.copyWith(gameStatus: GameStatus.finish),
       gameResult: GameResult.draw,
     );
   }

@@ -1,0 +1,203 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:tic_tac_toe/generated/slang/slang.g.dart';
+
+import '../../../domain/constants/enums.dart';
+import '../../../domain/entities/entities.dart';
+import '../../../domain/routing/app_router.dart';
+import '../../manager/home_playing_bloc/home_playing_bloc.dart';
+import '../../manager/home_setup_bloc/home_setup_bloc.dart';
+import '../../widgets/widgets.dart';
+
+class HomeSetupPage extends StatelessWidget {
+  HomeSetupPage({super.key});
+
+  final TextEditingController playerXController = TextEditingController();
+  final TextEditingController playerOController = TextEditingController();
+
+  /// Валидация перед запуском игры.
+  bool _canStart(BuildContext context, HomeSetupState state) {
+    if (state.saveGame == SaveGame.no) return true;
+    return playerXController.text.isNotEmpty &&
+        playerOController.text.isNotEmpty;
+  }
+
+  void _onStartPressed(BuildContext context, HomeSetupState state) {
+    if (!_canStart(context, state)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Select both players before starting the game.'),
+        ),
+      );
+      return;
+    }
+    final playerX = playerXController.text.isEmpty
+        ? context.t.setup.player_x
+        : playerXController.text;
+    final playerO = playerOController.text.isEmpty
+        ? context.t.setup.player_o
+        : playerOController.text;
+    final startGridItems = GridItemsEntity.byMode(
+      mode: state.gameMode,
+      size: state.selectedSize,
+    );
+    final startGameState = GameStateEntity(
+      gameMode: state.gameMode,
+      permissibleBigGrid: List.filled(
+        startGridItems.bigGridItems.length,
+        Permission.permissible,
+      ),
+      gameStatus: GameStatus.playing,
+      saveGame: state.saveGame,
+    );
+
+    final extra = HomePlayingState(
+      playerX: playerX,
+      playerO: playerO,
+      gridItems: startGridItems,
+      gameState: startGameState,
+      playMode: state.playMode,
+      botSymbol: state.botSymbol,
+      gameResult: GameResult.draw,
+    );
+
+    context.pushNamed(RouteName.playingGame, extra: extra);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: BlocBuilder<HomeSetupBloc, HomeSetupState>(
+        builder: (context, state) {
+          return Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 20.0,
+                vertical: 12.0,
+              ),
+              child: SafeArea(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    HomeHeaderTitleWidget(
+                      title: context.t.app.title,
+                      subtitle: context.t.app.subtitle,
+                    ),
+                    const SizedBox(height: 20),
+
+                    // ── Select Mode ──────────────────────────────────────────────
+                    ModeSelectorWidget(
+                      title: context.t.setup.mode,
+                      subtitleClassic: context.t.game_modes.classic,
+                      subtitleUltimate: context.t.game_modes.ultimate,
+                      subtitleExpanded: context.t.game_modes.expanded,
+                      subtitleThreeInARow: context.t.game_modes.three_in_a_row,
+                      selectedMode: state.gameMode,
+                      onModeChanged: (mode) {
+                        context.read<HomeSetupBloc>().add(
+                          ChangeGameModeHomeSetupEvent(gameMode: mode),
+                        );
+                      },
+                    ),
+                    GridSizeSelectorWidget(
+                      title: context.t.settings.selected_size,
+                      isVisible:
+                          state.gameMode == GameMode.expanded ||
+                          state.gameMode == GameMode.threeInARow,
+                      selectedSize: state.selectedSize,
+                      onSizeChanged: (size) {
+                        context.read<HomeSetupBloc>().add(
+                          ChangeSelectedSizeHomeSetupEvent(selectedSize: size),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 20),
+
+                    // ── Play Mode ───────────────────────────────────────────────
+                    PlayModeSelectorWidget(
+                      playMode: state.playMode,
+                      botSymbol: state.botSymbol,
+                      onPlayModeChanged: (playMode) {
+                        context.read<HomeSetupBloc>().add(
+                          ChangePlayModeHomeSetupEvent(playMode: playMode),
+                        );
+                      },
+                      onBotSymbolChanged: (botSymbol) {
+                        context.read<HomeSetupBloc>().add(
+                          ChangeBotSymbolHomeSetupEvent(botSymbol: botSymbol),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 20),
+
+                    // ── Save Game ────────────────────────────────────────────────
+                    SavingGameWidget(
+                      title: context.t.setup.save_game,
+                      subtitleYes: context.t.common.yes,
+                      subtitleNo: context.t.common.no,
+                      selectedSaveGame: state.saveGame,
+                      onSaveGameChanged: (saveGame) {
+                        context.read<HomeSetupBloc>().add(
+                          ChangeSaveGameHomeSetupEvent(saveGame: saveGame),
+                        );
+                      },
+                    ),
+
+                    // ── Players (появляется только при SaveGame.yes) ─────────────
+                    AnimatedCrossFade(
+                      duration: const Duration(milliseconds: 250),
+                      crossFadeState: state.saveGame == SaveGame.yes
+                          ? CrossFadeState.showFirst
+                          : CrossFadeState.showSecond,
+                      firstChild: Padding(
+                        padding: const EdgeInsets.only(top: 20.0),
+                        child: SectionCard(
+                          icon: Icons.group_rounded,
+                          title: context.t.setup.players,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // ── Player 1 (X) ─────────────────────────────────
+                              CreatePlayerWidget(
+                                title: context.t.setup.player_1_x,
+                                hintText: context.t.setup.player_name_hint,
+                                tooltipText: context.t.setup.clear_player,
+                                playerController: playerXController,
+                                playerSymbol: PlayerSymbol.x,
+                              ),
+                              const SizedBox(height: 10),
+                              // ── Player 2 (O) ─────────────────────────────────
+                              CreatePlayerWidget(
+                                title: context.t.setup.player_2_o,
+                                hintText: context.t.setup.player_name_hint,
+                                tooltipText: context.t.setup.clear_player,
+                                playerController: playerOController,
+                                playerSymbol: PlayerSymbol.o,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      secondChild: const SizedBox.shrink(),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // ── Start Button ─────────────────────────────────────────────
+                    StartButton(
+                      label: context.t.start,
+                      onPressed: () => _onStartPressed(context, state),
+                    ),
+
+                    const SizedBox(height: 20),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

@@ -11,7 +11,7 @@ class GameStateEntity {
   GameStateEntity({
     this.currentSymbol = PlayerSymbol.x,
     required this.gameMode,
-    this.gameStatus = GameStatus.playing,
+    this.gameStatus = GameStatus.setup,
     this.moveCount = 0,
     required this.permissibleBigGrid,
     required this.saveGame,

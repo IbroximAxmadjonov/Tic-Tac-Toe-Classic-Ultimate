@@ -9,6 +9,8 @@ class GridItemsEntity {
   final int smallGridCrossAxisCount;
   final int smallGridWinLength;
 
+  final int selectedSize;
+
   GridItemsEntity({
     required this.bigGridItems,
     required this.bigGridCrossAxisCount,
@@ -16,6 +18,7 @@ class GridItemsEntity {
     required this.smallGridItems,
     required this.smallGridCrossAxisCount,
     required this.smallGridWinLength,
+    required this.selectedSize,
   });
 
   factory GridItemsEntity.classic() {
@@ -26,6 +29,7 @@ class GridItemsEntity {
       smallGridItems: [List.filled(9, PlayerSymbol.empty)],
       smallGridCrossAxisCount: 3,
       smallGridWinLength: 3,
+      selectedSize: 4,
     );
   }
 
@@ -37,6 +41,7 @@ class GridItemsEntity {
       smallGridItems: List.filled(9, List.filled(9, PlayerSymbol.empty)),
       smallGridCrossAxisCount: 3,
       smallGridWinLength: 3,
+      selectedSize: 4,
     );
   }
 
@@ -48,6 +53,7 @@ class GridItemsEntity {
       smallGridItems: [List.filled(size * size, PlayerSymbol.empty)],
       smallGridCrossAxisCount: size,
       smallGridWinLength: size,
+      selectedSize: size,
     );
   }
 
@@ -59,6 +65,7 @@ class GridItemsEntity {
       smallGridItems: [List.filled(size * size, PlayerSymbol.empty)],
       smallGridCrossAxisCount: size,
       smallGridWinLength: 3,
+      selectedSize: size
     );
   }
 
@@ -78,13 +85,15 @@ class GridItemsEntity {
     List<List<PlayerSymbol>>? smallGridItems,
     int? smallGridCrossAxisCount,
     int? smallGridWinLength,
+    int? selectedSize
   }) {
     return GridItemsEntity(
       // Создаем копию первого уровня
       bigGridItems: bigGridItems != null
           ? List<PlayerSymbol>.from(bigGridItems)
           : this.bigGridItems,
-      bigGridCrossAxisCount: bigGridCrossAxisCount ?? this.bigGridCrossAxisCount,
+      bigGridCrossAxisCount:
+          bigGridCrossAxisCount ?? this.bigGridCrossAxisCount,
       bigGridWinLength: bigGridWinLength ?? this.bigGridWinLength,
 
       // ГЛУБОКАЯ КОПИЯ: клонируем внешний список и каждый вложенный список
@@ -94,6 +103,7 @@ class GridItemsEntity {
       smallGridCrossAxisCount:
           smallGridCrossAxisCount ?? this.smallGridCrossAxisCount,
       smallGridWinLength: smallGridWinLength ?? this.smallGridWinLength,
+      selectedSize: selectedSize ?? this.selectedSize
     );
   }
 
@@ -105,6 +115,7 @@ class GridItemsEntity {
       'smallGridItems': smallGridItems,
       'smallGridCrossAxisCount': smallGridCrossAxisCount,
       'smallGridWinLength': smallGridWinLength,
+      'selectedSize' : selectedSize
     };
   }
 
@@ -116,6 +127,7 @@ class GridItemsEntity {
       smallGridItems: map['smallGridItems'] as List<List<PlayerSymbol>>,
       smallGridCrossAxisCount: map['smallGridCrossAxisCount'] as int,
       smallGridWinLength: map['smallGridWinLength'] as int,
+      selectedSize: map['selectedSize'] as int
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 
 import '../../../domain/constants/enums.dart';
+import '../../../domain/constants/initial_state.dart';
 import '../../../generated/slang/slang.g.dart';
 
 part 'setting_event.dart';
@@ -21,6 +22,26 @@ class SettingBloc extends HydratedBloc<SettingEvent, SettingState> {
 
     on<ChangeSaveGameSettingEvent>((event, emit) {
       emit(state.copyWith(saveGame: event.saveGame));
+    });
+
+    on<ChangePlayModeSettingEvent>((event, emit) {
+      if (event.playMode == PlayMode.withPlayer) {
+        emit(
+          state.copyWith(playMode: PlayMode.withPlayer, botSymbol: null),
+        );
+        return;
+      }
+      emit(
+        state.copyWith(
+          playMode: PlayMode.withBot,
+          botSymbol: state.botSymbol ?? BotSymbol.x,
+        ),
+      );
+    });
+
+    on<ChangeBotSymbolSettingEvent>((event, emit) {
+      if (state.playMode != PlayMode.withBot) return;
+      emit(state.copyWith(playMode: PlayMode.withBot, botSymbol: event.botSymbol));
     });
 
     // ── 2. Настройки темы ─────────────────────────────────────────────────────

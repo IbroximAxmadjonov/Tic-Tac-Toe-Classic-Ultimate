@@ -8,4 +8,8 @@ class RouteName {
   static const String home = 'home';
   static const String history = 'history';
   static const String settings = 'settings';
+
+  static const String setupGame = 'setup_game';
+  static const String playingGame = 'playing_game';
+  static const String finishGame = 'finish_game';
 }

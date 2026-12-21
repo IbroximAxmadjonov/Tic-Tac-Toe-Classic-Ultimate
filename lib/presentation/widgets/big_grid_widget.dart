@@ -49,7 +49,7 @@ class BigGridWidget extends StatelessWidget {
                   children: [
                     Center(
                       child: Text(
-                        gridItems.bigGridItems[indexOfBigGrid].name,
+                        _string(gridItems.bigGridItems[indexOfBigGrid].name),
                         style: TextStyle(color: Colors.green, fontSize: 95),
                       ),
                     ),
@@ -97,7 +97,7 @@ class SmallGridWidget extends StatelessWidget {
             alignment: Alignment.center,
             child: Center(
               child: Text(
-                symbol[indexOfSmallGrid].name,
+                _string(symbol[indexOfSmallGrid].name),
                 style: TextStyle(color: Colors.black, fontSize: 20),
               ),
             ),
@@ -106,4 +106,9 @@ class SmallGridWidget extends StatelessWidget {
       },
     );
   }
+}
+
+String _string(String st){
+  if(st == PlayerSymbol.empty.name) return '';
+  return st;
 }

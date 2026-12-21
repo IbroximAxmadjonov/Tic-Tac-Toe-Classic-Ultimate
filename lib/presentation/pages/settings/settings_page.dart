@@ -50,6 +50,22 @@ class SettingsPage extends StatelessWidget {
                       );
                     },
                   ),
+                  // ================= Режим игры =================
+                  const SizedBox(height: 16),
+                  PlayModeSelectorWidget(
+                    playMode: state.playMode,
+                    botSymbol: state.botSymbol,
+                    onPlayModeChanged: (value) {
+                      context.read<SettingBloc>().add(
+                        ChangePlayModeSettingEvent(playMode: value),
+                      );
+                    },
+                    onBotSymbolChanged: (value) {
+                      context.read<SettingBloc>().add(
+                        ChangeBotSymbolSettingEvent(botSymbol: value),
+                      );
+                    },
+                  ),
                   const SizedBox(height: 16),
                   // ================= Язык =================
                   SectionCard(

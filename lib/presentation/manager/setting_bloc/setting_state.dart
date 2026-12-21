@@ -1,10 +1,24 @@
 part of 'setting_bloc.dart';
 
+const _keepBotSymbol = Object();
+
+T _enumByIndex<T extends Enum>(List<T> values, int? index, T fallback) {
+  if (index == null || index < 0 || index >= values.length) return fallback;
+  return values[index];
+}
+
+T? _enumByIndexOrNull<T extends Enum>(List<T> values, int? index) {
+  if (index == null || index < 0 || index >= values.length) return null;
+  return values[index];
+}
+
 class SettingState extends Equatable {
   // 1. Настройки режима игры
   final GameMode gameMode;
   final int selectedSize;
   final SaveGame saveGame;
+  final PlayMode playMode;
+  final BotSymbol? botSymbol;
 
   // 2. Настройки темы
   final ThemeMode themeMode;
@@ -24,23 +38,27 @@ class SettingState extends Equatable {
   final bool isMusicEnabled;
 
   const SettingState({
-    this.gameMode = GameMode.classic,
-    this.selectedSize = 4,
-    this.saveGame = SaveGame.no,
-    this.themeMode = ThemeMode.system,
-    this.appLocale = AppLocale.ru,
-    this.customXIcon = 'X',
-    this.customOIcon = 'O',
-    this.soundVolume = 1.0,
-    this.musicVolume = 1.0,
-    this.isSoundEnabled = true,
-    this.isMusicEnabled = true,
+    this.gameMode = InitialState.gameMode,
+    this.selectedSize = InitialState.selectedSize,
+    this.saveGame = InitialState.saveGame,
+    this.playMode = InitialState.playMode,
+    this.botSymbol = InitialState.botSymbol,
+    this.themeMode = InitialState.themeMode,
+    this.appLocale = InitialState.appLocale,
+    this.customXIcon = InitialState.customXIcon,
+    this.customOIcon = InitialState.customOIcon,
+    this.soundVolume = InitialState.soundVolume,
+    this.musicVolume = InitialState.musicVolume,
+    this.isSoundEnabled = InitialState.isSoundEnabled,
+    this.isMusicEnabled = InitialState.isMusicEnabled,
   });
 
   SettingState copyWith({
     GameMode? gameMode,
     int? selectedSize,
     SaveGame? saveGame,
+    PlayMode? playMode,
+    Object? botSymbol = _keepBotSymbol,
     ThemeMode? themeMode,
     AppLocale? appLocale,
     String? customXIcon,
@@ -54,6 +72,10 @@ class SettingState extends Equatable {
       gameMode: gameMode ?? this.gameMode,
       selectedSize: selectedSize ?? this.selectedSize,
       saveGame: saveGame ?? this.saveGame,
+      playMode: playMode ?? this.playMode,
+      botSymbol: identical(botSymbol, _keepBotSymbol)
+          ? this.botSymbol
+          : botSymbol as BotSymbol?,
       themeMode: themeMode ?? this.themeMode,
       appLocale: appLocale ?? this.appLocale,
       customXIcon: customXIcon ?? this.customXIcon,
@@ -70,6 +92,8 @@ class SettingState extends Equatable {
       'gameMode': gameMode.index,
       'selectedSize': selectedSize,
       'saveGame': saveGame.index,
+      'playMode': playMode.index,
+      'botSymbol': botSymbol?.index,
       'themeMode': themeMode.index,
       'appLocale': appLocale.languageCode,
       'customXIcon': customXIcon,
@@ -90,10 +114,25 @@ class SettingState extends Equatable {
       locale = AppLocale.uz;
     }
 
+    final playMode = _enumByIndex(
+      PlayMode.values,
+      json['playMode'] as int?,
+      PlayMode.withPlayer,
+    );
+    final storedBotSymbol = _enumByIndexOrNull(
+      BotSymbol.values,
+      json['botSymbol'] as int?,
+    );
+    final botSymbol = playMode == PlayMode.withPlayer
+        ? null
+        : storedBotSymbol ?? BotSymbol.x;
+
     return SettingState(
       gameMode: GameMode.values[json['gameMode'] as int? ?? 0],
       selectedSize: json['selectedSize'] as int? ?? 4,
       saveGame: SaveGame.values[json['saveGame'] as int? ?? 1],
+      playMode: playMode,
+      botSymbol: botSymbol,
       themeMode: ThemeMode.values[json['themeMode'] as int? ?? 0],
       appLocale: locale,
       customXIcon: json['customXIcon'] as String? ?? 'X',
@@ -110,6 +149,8 @@ class SettingState extends Equatable {
     gameMode,
     selectedSize,
     saveGame,
+    playMode,
+    botSymbol,
     themeMode,
     appLocale,
     customXIcon,

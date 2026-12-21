@@ -1,6 +1,7 @@
 export 'big_grid_widget.dart';
 export 'home_header_title_widget.dart';
 export 'mode_selector_widget.dart';
+export 'play_mode_selector_widget.dart';
 export 'section_card.dart';
 export 'grid_size_selector_widget.dart';
 export 'start_button.dart';

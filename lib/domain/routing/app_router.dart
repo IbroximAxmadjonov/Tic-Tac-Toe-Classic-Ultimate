@@ -1,17 +1,22 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../presentation/pages/home/home_page.dart';
+import '../../presentation/manager/home_finished_bloc/home_finished_bloc.dart';
+import '../../presentation/manager/home_playing_bloc/home_playing_bloc.dart';
 import '../../presentation/pages/history/history_page.dart';
-import '../../presentation/pages/settings/settings_page.dart';
+import '../../presentation/pages/home2/home_finish_page.dart';
+import '../../presentation/pages/home2/home_playing_page.dart';
+import '../../presentation/pages/home2/home_setup_page.dart';
 import '../../presentation/pages/navigation_page.dart';
+import '../../presentation/pages/settings/settings_page.dart';
+import '../../service_locator.dart';
 
 part 'route_name.dart';
-
 part 'route_path.dart';
 
 class AppRouter {
   static final router = GoRouter(
-    initialLocation: RoutePath.home,
+    initialLocation: RoutePath.setupGame,
     routes: [
       // /// Splash
       // GoRoute(
@@ -29,9 +34,37 @@ class AppRouter {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                name: RouteName.home,
-                path: RoutePath.home,
-                builder: (context, state) => const HomePage(),
+                name: RouteName.setupGame,
+                path: RoutePath.setupGame,
+                builder: (context, state) => HomeSetupPage(),
+                routes: [
+                  GoRoute(
+                    name: RouteName.playingGame,
+                    path: RoutePath.playingGame,
+                    builder: (context, state) {
+                      final extra = state.extra as HomePlayingState;
+                      return BlocProvider(
+                        create: (_) =>
+                            HomePlayingBloc(extra, ruleBasedBot: sl()),
+                        child: HomePlayingPage(),
+                      );
+                    },
+                    routes: [
+                      GoRoute(
+                        name: RouteName.finishGame,
+                        path: RoutePath.finishGame,
+                        builder: (context, state) {
+                          final extra = state.extra as HomeFinishedState;
+                          return BlocProvider(
+                            create: (_) =>
+                                HomeFinishedBloc(extra, mainRepository: sl()),
+                            child: HomeFinishPage(),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
