@@ -15,9 +15,6 @@ Future<void> initDependencies() async {
     () => MainRepositoryImpl(appDatabase: sl()),
   );
   sl.registerLazySingleton<RuleBasedBot>(() => RuleBasedBot());
-  // sl.registerLazySingleton<HomeBloc>(
-  //   () => HomeBloc(mainRepository: sl(), settingBloc: sl(), ruleBasedBot: sl()),
-  // );
   sl.registerLazySingleton<HomeSetupBloc>(
     () => HomeSetupBloc(settingBloc: sl()),
   );

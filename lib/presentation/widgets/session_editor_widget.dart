@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tic_tac_toe/domain/entities/entities.dart';
 
 class SessionEditorWidget extends StatefulWidget {
   const SessionEditorWidget({
     super.key,
-    required this.session,
+    required this.sessionName,
+    required this.playerX,
+    required this.playerO,
     required this.onDelete,
     required this.onSave,
   });
 
-  final GameSessionEntity session;
+  final String sessionName;
+  final String playerX;
+  final String playerO;
   final VoidCallback onDelete;
-  final ValueChanged<GameSessionEntity> onSave;
+  final Function(String sessionName, String playerX, String playerO) onSave;
 
   @override
   State<SessionEditorWidget> createState() => _SessionEditorWidgetState();
@@ -27,11 +30,9 @@ class _SessionEditorWidgetState extends State<SessionEditorWidget> {
   @override
   void initState() {
     super.initState();
-    _sessionNameController = TextEditingController(
-      text: widget.session.sessionName,
-    );
-    _playerXController = TextEditingController(text: widget.session.playerX);
-    _playerOController = TextEditingController(text: widget.session.playerO);
+    _sessionNameController = TextEditingController(text: widget.sessionName);
+    _playerXController = TextEditingController(text: widget.playerX);
+    _playerOController = TextEditingController(text: widget.playerO);
   }
 
   @override
@@ -54,17 +55,11 @@ class _SessionEditorWidgetState extends State<SessionEditorWidget> {
       return;
     }
 
-    final updatedSession = GameSessionEntity(
-      id: widget.session.id,
-      sessionName: _sessionNameController.text.trim(),
-      playerX: _playerXController.text.trim(),
-      playerO: _playerOController.text.trim(),
-      gameMode: widget.session.gameMode,
-      result: widget.session.result,
-      playedAt: widget.session.playedAt,
+    widget.onSave(
+      _sessionNameController.text.trim(),
+      _playerXController.text.trim(),
+      _playerOController.text.trim(),
     );
-
-    widget.onSave(updatedSession);
   }
 
   @override

@@ -2,47 +2,30 @@ part of 'sessions_bloc.dart';
 
 abstract class SessionsEvent extends Equatable {}
 
-class SessionsUpdatedEvent extends SessionsEvent {
+class LoadSessionsEvent extends SessionsEvent {
   final List<GameSessionEntity> sessions;
 
-  SessionsUpdatedEvent({required this.sessions});
+  LoadSessionsEvent({required this.sessions});
 
   @override
   List<Object?> get props => [sessions];
 }
 
-class RenameSessionEvent extends SessionsEvent {
+class UpdateSessionEvent extends SessionsEvent {
   final int sessionId;
-  final String newName;
+  final String sessionName;
+  final String playerX;
+  final String playerO;
 
-  RenameSessionEvent({required this.sessionId, required this.newName});
-
-  @override
-  List<Object?> get props => [sessionId, newName];
-}
-
-class RenamePlayerEvent extends SessionsEvent {
-  final int sessionId;
-  final PlayerSymbol playerSymbol;
-  final String newName;
-
-  RenamePlayerEvent({
+  UpdateSessionEvent({
     required this.sessionId,
-    required this.playerSymbol,
-    required this.newName,
+    required this.sessionName,
+    required this.playerX,
+    required this.playerO,
   });
 
   @override
-  List<Object?> get props => [sessionId, playerSymbol, newName];
-}
-
-class UpdateSessionEvent extends SessionsEvent {
-  final GameSessionEntity session;
-
-  UpdateSessionEvent({required this.session});
-
-  @override
-  List<Object?> get props => [session];
+  List<Object?> get props => [sessionId, sessionName, playerX, playerO];
 }
 
 /// Удаляет сессию из БД и обновляет список.
@@ -50,16 +33,6 @@ class DeleteSessionEvent extends SessionsEvent {
   final int sessionId;
 
   DeleteSessionEvent({required this.sessionId});
-
-  @override
-  List<Object?> get props => [sessionId];
-}
-
-/// Получает конкретную сессию по ID.
-class GetSessionEvent extends SessionsEvent {
-  final int sessionId;
-
-  GetSessionEvent({required this.sessionId});
 
   @override
   List<Object?> get props => [sessionId];

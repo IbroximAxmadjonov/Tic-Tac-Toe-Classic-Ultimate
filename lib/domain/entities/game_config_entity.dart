@@ -6,7 +6,7 @@ class GameConfigEntity extends Equatable {
   final GameMode gameMode;
   final PlayMode playMode;
   final int boardSize; // используется для expanded / threeInARow
-  final PlayerSymbol? botSymbol; // null если withPlayer
+  final PlayerSymbol botSymbol; // PlayerSymbol.x если withPlayer, иначе вывор игрока
   final SaveGame saveGame;
   final String playerX;
   final String playerO;

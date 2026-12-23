@@ -26,11 +26,6 @@ class BotTurnHomeEvent extends HomePlayingEvent {
   List<Object?> get props => [];
 }
 
-class ExitHomePlayingEvent extends HomePlayingEvent {
-  @override
-  List<Object?> get props => [];
-}
-
 class RestartHomePlayingEvent extends HomePlayingEvent {
   @override
   List<Object?> get props => [];

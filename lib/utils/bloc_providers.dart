@@ -9,9 +9,6 @@ import '../presentation/manager/setting_bloc/setting_bloc.dart';
 final class AppBlocProviders {
   static List<SingleChildWidget> get items => [
     BlocProvider<SettingBloc>(create: (context) => sl<SettingBloc>()),
-    // BlocProvider<HomeBloc>(
-    //   create: (context) => sl<HomeBloc>()..add(LoadHomeEvent()),
-    // ),
     BlocProvider(
       create: (context) => sl<HomeSetupBloc>()..add(LoadHomeSetupEvent()),
     ),

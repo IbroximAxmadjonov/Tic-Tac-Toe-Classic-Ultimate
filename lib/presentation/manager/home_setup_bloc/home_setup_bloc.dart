@@ -26,17 +26,6 @@ class HomeSetupBloc extends Bloc<HomeSetupEvent, HomeSetupState> {
         ),
       );
     });
-    on<ResumeToHomeSetupEvent>((event, emit) {
-      emit(
-        state.copyWith(
-          gameMode: event.gameMode,
-          selectedSize: event.selectedSize,
-          saveGame: event.saveGame,
-          playMode: event.playMode,
-          botSymbol: event.botSymbol,
-        ),
-      );
-    });
     on<ChangeGameModeHomeSetupEvent>((event, emit) {
       emit(state.copyWith(gameMode: event.gameMode));
     });

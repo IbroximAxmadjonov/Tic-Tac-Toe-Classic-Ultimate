@@ -33,7 +33,9 @@ class ChangeSaveGameSettingEvent extends SettingEvent {
 
   @override
   List<Object?> get props => [saveGame];
-}class ChangePlayModeSettingEvent extends SettingEvent {
+}
+
+class ChangePlayModeSettingEvent extends SettingEvent {
   final PlayMode playMode;
 
   const ChangePlayModeSettingEvent({required this.playMode});
@@ -50,8 +52,6 @@ class ChangeBotSymbolSettingEvent extends SettingEvent {
   @override
   List<Object?> get props => [botSymbol];
 }
-
-
 
 // ── 2. Настройки темы ───────────────────────────────────────────────────────
 class ChangeThemeModeSettingEvent extends SettingEvent {

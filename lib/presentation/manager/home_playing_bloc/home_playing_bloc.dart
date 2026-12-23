@@ -22,7 +22,6 @@ class HomePlayingBloc extends Bloc<HomePlayingEvent, HomePlayingState> {
     on<StartHomePlayingEvent>(_onStartHomePlayingEvent);
     on<OnTappedHomePlayingEvent>(_onTappedHomePlayingEvent);
     on<BotTurnHomeEvent>(_onBotTurnHomeEvent);
-    on<ExitHomePlayingEvent>(_onExitHomePlayingEvent);
     on<RestartHomePlayingEvent>(_onRestartHomePlayingEvent);
   }
   FutureOr<void> _onStartHomePlayingEvent(
@@ -67,13 +66,6 @@ class HomePlayingBloc extends Bloc<HomePlayingEvent, HomePlayingState> {
     );
   }
 
-  FutureOr<void> _onExitHomePlayingEvent(
-    ExitHomePlayingEvent event,
-    Emitter<HomePlayingState> emit,
-  ) {
-    emit(state.copyWith(gameState: state.gameState.copyWith(moveCount: -1)));
-  }
-
   FutureOr<void> _onRestartHomePlayingEvent(
     RestartHomePlayingEvent event,
     Emitter<HomePlayingState> emit,
@@ -91,6 +83,7 @@ class HomePlayingBloc extends Bloc<HomePlayingEvent, HomePlayingState> {
     final restart = state.copyWith(
       gridItems: updatedGridItems,
       gameState: updatedGameState,
+      gameResult: GameResult.draw
     );
 
     emit(restart);

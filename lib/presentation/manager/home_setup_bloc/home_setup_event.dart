@@ -8,31 +8,6 @@ class LoadHomeSetupEvent extends HomeSetupEvent {
   List<Object?> get props => [];
 }
 
-/// ResetToHomeSetupEvent — сбросить настройки игры
-class ResumeToHomeSetupEvent extends HomeSetupEvent {
-  final GameMode gameMode;
-  final int selectedSize;
-  final SaveGame saveGame;
-  final PlayMode playMode;
-  final PlayerSymbol? botSymbol;
-
-  ResumeToHomeSetupEvent({
-    required this.gameMode,
-    required this.selectedSize,
-    required this.saveGame,
-    required this.playMode,
-    required this.botSymbol,
-  });
-  @override
-  List<Object?> get props => [
-    gameMode,
-    selectedSize,
-    saveGame,
-    playMode,
-    botSymbol,
-  ];
-}
-
 /// ChangeGameModeSetupHomeEvent — изменить режим игры
 class ChangeGameModeHomeSetupEvent extends HomeSetupEvent {
   final GameMode gameMode;

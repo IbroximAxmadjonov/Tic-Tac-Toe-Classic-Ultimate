@@ -1,13 +1,13 @@
-part of 'home_finished_bloc.dart';
+part of 'home_finish_cubit.dart';
 
-class HomeFinishedState extends Equatable {
+class HomeFinishState extends Equatable {
   final GameStateEntity gameState;
   final GridItemsEntity gameGridItems;
   final GameResult winnerPlayer;
   final String sessionName;
   final GameConfigEntity gameConfig;
 
-  const HomeFinishedState({
+  const HomeFinishState({
     required this.sessionName,
     required this.winnerPlayer,
     required this.gameState,

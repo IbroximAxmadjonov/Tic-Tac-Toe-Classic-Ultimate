@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:tic_tac_toe/generated/slang/slang.g.dart';
 
 import '../../domain/constants/enums.dart';
 import 'widgets.dart';
@@ -28,7 +27,7 @@ class ModeSelectorWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return SectionCard(
       icon: Icons.tune_rounded,
-      title: context.t.setup.mode,
+      title: title,
       child: Column(
         children: [
           Row(

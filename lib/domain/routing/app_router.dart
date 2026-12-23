@@ -1,12 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../presentation/manager/home_finished_bloc/home_finished_bloc.dart';
+import '../../presentation/manager/home_finish_cubit/home_finish_cubit.dart';
 import '../../presentation/manager/home_playing_bloc/home_playing_bloc.dart';
 import '../../presentation/pages/history/history_page.dart';
-import '../../presentation/pages/home2/home_finish_page.dart';
-import '../../presentation/pages/home2/home_playing_page.dart';
-import '../../presentation/pages/home2/home_setup_page.dart';
+import '../../presentation/pages/home/home_finish_page.dart';
+import '../../presentation/pages/home/home_playing_page.dart';
+import '../../presentation/pages/home/home_setup_page.dart';
 import '../../presentation/pages/navigation_page.dart';
 import '../../presentation/pages/settings/settings_page.dart';
 import '../../service_locator.dart';
@@ -43,6 +43,9 @@ class AppRouter {
                     name: RouteName.playingGame,
                     path: RoutePath.playingGame,
                     builder: (context, state) {
+                      if(state.extra == null){
+                        return HomeSetupPage();
+                      }
                       final config = state.extra as GameConfigEntity;
                       return BlocProvider(
                         key: state.pageKey,
@@ -60,13 +63,16 @@ class AppRouter {
                         name: RouteName.finishGame,
                         path: RoutePath.finishGame,
                         builder: (context, state) {
+                          if(state.extra == null){
+                            return HomeSetupPage();
+                          }
                           final config = state.extra as FinishGameConfigEntity;
                           return BlocProvider(
                             create: (_) {
-                              return HomeFinishedBloc(
+                              return HomeFinishCubit(
                                 config: config,
                                 mainRepository: sl(),
-                              )..add(SaveSessionHomeFinishedEvent());
+                              )..createSession();
                             },
                             child: HomeFinishPage(),
                           );

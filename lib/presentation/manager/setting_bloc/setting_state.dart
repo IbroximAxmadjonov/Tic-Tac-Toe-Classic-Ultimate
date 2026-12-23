@@ -7,10 +7,10 @@ T _enumByIndex<T extends Enum>(List<T> values, int? index, T fallback) {
   return values[index];
 }
 
-T? _enumByIndexOrNull<T extends Enum>(List<T> values, int? index) {
-  if (index == null || index < 0 || index >= values.length) return null;
-  return values[index];
-}
+// T? _enumByIndexOrNull<T extends Enum>(List<T> values, int? index) {
+//   if (index == null || index < 0 || index >= values.length) return null;
+//   return values[index];
+// }
 
 class SettingState extends Equatable {
   // 1. Настройки режима игры
@@ -18,7 +18,7 @@ class SettingState extends Equatable {
   final int selectedSize;
   final SaveGame saveGame;
   final PlayMode playMode;
-  final PlayerSymbol? botSymbol;
+  final PlayerSymbol botSymbol;
 
   // 2. Настройки темы
   final ThemeMode themeMode;
@@ -58,7 +58,8 @@ class SettingState extends Equatable {
     int? selectedSize,
     SaveGame? saveGame,
     PlayMode? playMode,
-    Object? botSymbol = _keepBotSymbol,
+    // Object? botSymbol = _keepBotSymbol,
+    PlayerSymbol? botSymbol,
     ThemeMode? themeMode,
     AppLocale? appLocale,
     String? customXIcon,
@@ -73,9 +74,10 @@ class SettingState extends Equatable {
       selectedSize: selectedSize ?? this.selectedSize,
       saveGame: saveGame ?? this.saveGame,
       playMode: playMode ?? this.playMode,
-      botSymbol: identical(botSymbol, _keepBotSymbol)
-          ? this.botSymbol
-          : botSymbol as PlayerSymbol?,
+      // botSymbol: identical(botSymbol, _keepBotSymbol)
+      //     ? this.botSymbol
+      //     : botSymbol as PlayerSymbol?,
+      botSymbol: botSymbol ?? this.botSymbol,
       themeMode: themeMode ?? this.themeMode,
       appLocale: appLocale ?? this.appLocale,
       customXIcon: customXIcon ?? this.customXIcon,
@@ -93,7 +95,8 @@ class SettingState extends Equatable {
       'selectedSize': selectedSize,
       'saveGame': saveGame.index,
       'playMode': playMode.index,
-      'botSymbol': botSymbol?.index,
+      // 'botSymbol': botSymbol?.index,
+      'botSymbol': botSymbol.index,
       'themeMode': themeMode.index,
       'appLocale': appLocale.languageCode,
       'customXIcon': customXIcon,
@@ -119,13 +122,19 @@ class SettingState extends Equatable {
       json['playMode'] as int?,
       PlayMode.withPlayer,
     );
-    final storedBotSymbol = _enumByIndexOrNull(
+    final botSymbol = _enumByIndex(
       PlayerSymbol.values,
       json['botSymbol'] as int?,
+      PlayerSymbol.x,
     );
-    final botSymbol = playMode == PlayMode.withPlayer
-        ? null
-        : storedBotSymbol ?? PlayerSymbol.x;
+
+    // final storedBotSymbol = _enumByIndexOrNull(
+    //   PlayerSymbol.values,
+    //   json['botSymbol'] as int?,
+    // );
+    // final botSymbol = playMode == PlayMode.withPlayer
+    //     ? null
+    //     : storedBotSymbol ?? PlayerSymbol.x;
 
     return SettingState(
       gameMode: GameMode.values[json['gameMode'] as int? ?? 0],

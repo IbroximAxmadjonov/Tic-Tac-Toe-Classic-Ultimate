@@ -15,9 +15,8 @@ enum GameResult { playerXWon, playerOWon, draw }
 
 // typedef SavePlay = bool;
 
-// пока не обдумал использование GameStatus и его параметров
-enum GameStatus { playing, setup, finish }
-
+/// Сохранение игры
 enum SaveGame { yes, no }
 
+/// Разрешение на ход в клетке
 enum Permission { permissible, notPermissible }

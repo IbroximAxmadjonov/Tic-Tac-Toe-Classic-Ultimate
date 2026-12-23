@@ -21,26 +21,6 @@ class GameSessionEntity extends Equatable {
     required this.playedAt,
   });
 
-  GameSessionEntity copyWith({
-    int? id,
-    String? sessionName,
-    String? playerX,
-    String? playerO,
-    GameResult? result,
-    DateTime? playedAt,
-    GameMode? gameMode,
-  }) {
-    return GameSessionEntity(
-      id: id ?? this.id,
-      sessionName: sessionName ?? this.sessionName,
-      playerX: playerX ?? this.playerX,
-      playerO: playerO ?? this.playerO,
-      result: result ?? this.result,
-      playedAt: playedAt ?? this.playedAt,
-      gameMode: gameMode ?? this.gameMode,
-    );
-  }
-
   @override
   List<Object?> get props => [
     id,

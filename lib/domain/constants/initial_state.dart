@@ -9,7 +9,7 @@ final class InitialState {
   static const int selectedSize = 4;
   static const SaveGame saveGame = SaveGame.no;
   static const PlayMode playMode = PlayMode.withPlayer;
-  static const PlayerSymbol? botSymbol = null;
+  static const PlayerSymbol botSymbol = PlayerSymbol.x;
 
   // 2. Настройки темы
   static const ThemeMode themeMode = ThemeMode.system;

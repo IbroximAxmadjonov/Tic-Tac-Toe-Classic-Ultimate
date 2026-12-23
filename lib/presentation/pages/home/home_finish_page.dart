@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../domain/constants/enums.dart';
 import '../../../domain/routing/app_router.dart';
 import '../../../generated/slang/slang.g.dart';
-import '../../manager/home_finished_bloc/home_finished_bloc.dart';
+import '../../manager/home_finish_cubit/home_finish_cubit.dart';
 import '../../widgets/widgets.dart';
 
 class HomeFinishPage extends StatelessWidget {
@@ -13,7 +13,7 @@ class HomeFinishPage extends StatelessWidget {
 
   String _gameResult(
     GameResult result,
-    HomeFinishedState state,
+    HomeFinishState state,
     BuildContext context,
   ) {
     return switch (result) {
@@ -38,7 +38,7 @@ class HomeFinishPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: BlocBuilder<HomeFinishedBloc, HomeFinishedState>(
+      body: BlocBuilder<HomeFinishCubit, HomeFinishState>(
         builder: (context, state) {
           return Center(
             child: Padding(

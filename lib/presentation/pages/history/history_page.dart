@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:tic_tac_toe/domain/entities/entities.dart';
-import 'package:tic_tac_toe/generated/slang/slang.g.dart';
 
+import '../../../generated/slang/slang.g.dart';
 import '../../manager/sessions_bloc/sessions_bloc.dart';
 import '../../widgets/widgets.dart';
 
@@ -12,7 +11,10 @@ class HistoryPage extends StatelessWidget {
 
   void showSessionDialog(
     BuildContext context, {
-    required GameSessionEntity session,
+    required int sessionId,
+    required String sessionName,
+    required String playerX,
+    required String playerO,
   }) {
     final sessionsBloc = context.read<SessionsBloc>();
     showDialog(
@@ -20,13 +22,22 @@ class HistoryPage extends StatelessWidget {
       builder: (dialogContext) {
         return Dialog(
           child: SessionEditorWidget(
-            session: session,
+            sessionName: sessionName,
+            playerX: playerX,
+            playerO: playerO,
             onDelete: () {
-              sessionsBloc.add(DeleteSessionEvent(sessionId: session.id));
+              sessionsBloc.add(DeleteSessionEvent(sessionId: sessionId));
               Navigator.of(dialogContext).pop();
             },
-            onSave: (updatedSession) {
-              sessionsBloc.add(UpdateSessionEvent(session: updatedSession));
+            onSave: (sessionName, playerX, playerO) {
+              sessionsBloc.add(
+                UpdateSessionEvent(
+                  sessionId: sessionId,
+                  sessionName: sessionName,
+                  playerX: playerX,
+                  playerO: playerO,
+                ),
+              );
               Navigator.of(dialogContext).pop();
             },
           ),
@@ -47,7 +58,13 @@ class HistoryPage extends StatelessWidget {
             itemBuilder: (context, index) {
               return GestureDetector(
                 onTap: () {
-                  showSessionDialog(context, session: state.sessionsList[index]);
+                  showSessionDialog(
+                    context,
+                    sessionId: state.sessionsList[index].id,
+                    sessionName: state.sessionsList[index].sessionName,
+                    playerX: state.sessionsList[index].playerX,
+                    playerO: state.sessionsList[index].playerO,
+                  );
                 },
                 child: GameSessionCard(
                   resultText: context.t.history.result,

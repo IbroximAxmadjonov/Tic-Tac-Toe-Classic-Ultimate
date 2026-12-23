@@ -83,7 +83,6 @@ class GridItemsEntity extends Equatable {
     List<List<CellSymbol>>? smallGridItems,
     int? smallGridCrossAxisCount,
     int? smallGridWinLength,
-    int? selectedSize,
   }) {
     return GridItemsEntity(
       // Создаем копию первого уровня

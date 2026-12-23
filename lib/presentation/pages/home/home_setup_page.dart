@@ -18,8 +18,8 @@ class HomeSetupPage extends StatelessWidget {
   /// Валидация перед запуском игры.
   bool _canStart(BuildContext context, HomeSetupState state) {
     if (state.saveGame == SaveGame.no) return true;
-    return playerXController.text.isNotEmpty &&
-        playerOController.text.isNotEmpty;
+    return playerXController.text.trim().isNotEmpty &&
+        playerOController.text.trim().isNotEmpty;
   }
 
   void _onStartPressed(BuildContext context, HomeSetupState state) {
@@ -40,10 +40,10 @@ class HomeSetupPage extends StatelessWidget {
       saveGame: state.saveGame,
       playerX: playerXController.text.isEmpty
           ? context.t.setup.player_x
-          : playerXController.text,
+          : playerXController.text.trim(),
       playerO: playerOController.text.isEmpty
           ? context.t.setup.player_o
-          : playerOController.text,
+          : playerOController.text.trim(),
     );
 
     context.pushNamed(RouteName.playingGame, extra: extra);
