@@ -43,7 +43,7 @@ class BigGridWidget extends StatelessWidget {
             ),
           ),
           alignment: Alignment.center,
-          child: gridItems.bigGridItems[indexOfBigGrid] != PlayerSymbol.empty
+          child: gridItems.bigGridItems[indexOfBigGrid] != CellSymbol.empty
               ? Stack(
                   alignment: Alignment.center,
                   children: [
@@ -76,7 +76,7 @@ class SmallGridWidget extends StatelessWidget {
   final int itemCount;
   final int crossAxisCount;
   final int indexOfBigGrid;
-  final List<PlayerSymbol> symbol;
+  final List<CellSymbol> symbol;
   final Function(int indexOfBigGrid, int indexOfSmallGrid) onTapped;
 
   @override
@@ -109,6 +109,6 @@ class SmallGridWidget extends StatelessWidget {
 }
 
 String _string(String st){
-  if(st == PlayerSymbol.empty.name) return '';
+  if(st == CellSymbol.empty.name) return '';
   return st;
 }

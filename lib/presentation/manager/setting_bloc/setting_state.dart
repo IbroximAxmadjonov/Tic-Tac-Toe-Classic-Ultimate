@@ -18,7 +18,7 @@ class SettingState extends Equatable {
   final int selectedSize;
   final SaveGame saveGame;
   final PlayMode playMode;
-  final BotSymbol? botSymbol;
+  final PlayerSymbol? botSymbol;
 
   // 2. Настройки темы
   final ThemeMode themeMode;
@@ -75,7 +75,7 @@ class SettingState extends Equatable {
       playMode: playMode ?? this.playMode,
       botSymbol: identical(botSymbol, _keepBotSymbol)
           ? this.botSymbol
-          : botSymbol as BotSymbol?,
+          : botSymbol as PlayerSymbol?,
       themeMode: themeMode ?? this.themeMode,
       appLocale: appLocale ?? this.appLocale,
       customXIcon: customXIcon ?? this.customXIcon,
@@ -120,12 +120,12 @@ class SettingState extends Equatable {
       PlayMode.withPlayer,
     );
     final storedBotSymbol = _enumByIndexOrNull(
-      BotSymbol.values,
+      PlayerSymbol.values,
       json['botSymbol'] as int?,
     );
     final botSymbol = playMode == PlayMode.withPlayer
         ? null
-        : storedBotSymbol ?? BotSymbol.x;
+        : storedBotSymbol ?? PlayerSymbol.x;
 
     return SettingState(
       gameMode: GameMode.values[json['gameMode'] as int? ?? 0],

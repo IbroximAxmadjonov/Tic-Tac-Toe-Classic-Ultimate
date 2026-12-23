@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tic_tac_toe/generated/slang/slang.g.dart';
-import 'package:tic_tac_toe/presentation/manager/home_finished_bloc/home_finished_bloc.dart';
 
 import '../../../domain/constants/enums.dart';
+import '../../../domain/entities/entities.dart';
 import '../../../domain/routing/app_router.dart';
+import '../../../generated/slang/slang.g.dart';
 import '../../manager/home_playing_bloc/home_playing_bloc.dart';
 import '../../widgets/widgets.dart';
 
@@ -19,19 +19,22 @@ class HomePlayingPage extends StatelessWidget {
 
     return Scaffold(
       body: BlocConsumer<HomePlayingBloc, HomePlayingState>(
-        listener: (context, state) {
-          if (state.gameState.gameStatus == GameStatus.finish) {
-            final extra = HomeFinishedState(
-              sessionName: '${state.playerX} vs ${state.playerO}',
-              playerX: state.playerX,
-              playerO: state.playerO,
-              winnerPlayer: state.gameResult,
-              gameGridItems: state.gridItems,
+        listener: (context, state) async {
+          if (state.gameState.isFinished) {
+            final extra = FinishGameConfigEntity(
+              gameConfig: state.gameConfig,
+              gridItems: state.gridItems,
               gameState: state.gameState,
-              playMode: state.playMode,
-              botSymbol: state.botSymbol,
+              winnerPlayer: state.gameResult,
             );
-            context.pushNamed(RouteName.finishGame, extra: extra);
+            final shouldRestart = await context.pushNamed<bool>(
+              RouteName.finishGame,
+              extra: extra,
+            );
+            if (!context.mounted) return;
+            if (shouldRestart == true) {
+              context.read<HomePlayingBloc>().add(RestartHomePlayingEvent());
+            }
           }
         },
         builder: (context, state) {
@@ -64,8 +67,8 @@ class HomePlayingPage extends StatelessWidget {
                             icon: Icons.sports_esports_rounded,
                             label: context.t.game.current_turn,
                             value: gameState.currentSymbol == PlayerSymbol.x
-                                ? state.playerX
-                                : state.playerO,
+                                ? state.gameConfig.playerX
+                                : state.gameConfig.playerO,
                             color: colorScheme.primary,
                           ),
                         ),
@@ -111,7 +114,7 @@ class HomePlayingPage extends StatelessWidget {
                     child: ElevatedButton.icon(
                       onPressed: () {
                         context.read<HomePlayingBloc>().add(
-                          CanselHomePlayingEvent(),
+                          RestartHomePlayingEvent(),
                         );
                       },
                       icon: const Icon(Icons.replay_rounded, size: 22),
@@ -136,9 +139,7 @@ class HomePlayingPage extends StatelessWidget {
                     height: 52,
                     child: OutlinedButton.icon(
                       onPressed: () {
-                        context.read<HomePlayingBloc>().add(
-                          CanselHomePlayingEvent(),
-                        );
+                        context.goNamed(RouteName.setupGame);
                       },
                       icon: Icon(
                         Icons.arrow_back_rounded,

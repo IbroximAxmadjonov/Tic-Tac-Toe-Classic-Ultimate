@@ -10,6 +10,7 @@ import '../../presentation/pages/home2/home_setup_page.dart';
 import '../../presentation/pages/navigation_page.dart';
 import '../../presentation/pages/settings/settings_page.dart';
 import '../../service_locator.dart';
+import '../entities/entities.dart';
 
 part 'route_name.dart';
 part 'route_path.dart';
@@ -42,10 +43,15 @@ class AppRouter {
                     name: RouteName.playingGame,
                     path: RoutePath.playingGame,
                     builder: (context, state) {
-                      final extra = state.extra as HomePlayingState;
+                      final config = state.extra as GameConfigEntity;
                       return BlocProvider(
-                        create: (_) =>
-                            HomePlayingBloc(extra, ruleBasedBot: sl()),
+                        key: state.pageKey,
+                        create: (_) {
+                          return HomePlayingBloc(
+                            gameConfig: config,
+                            ruleBasedBot: sl(),
+                          )..add(StartHomePlayingEvent());
+                        },
                         child: HomePlayingPage(),
                       );
                     },
@@ -54,10 +60,14 @@ class AppRouter {
                         name: RouteName.finishGame,
                         path: RoutePath.finishGame,
                         builder: (context, state) {
-                          final extra = state.extra as HomeFinishedState;
+                          final config = state.extra as FinishGameConfigEntity;
                           return BlocProvider(
-                            create: (_) =>
-                                HomeFinishedBloc(extra, mainRepository: sl()),
+                            create: (_) {
+                              return HomeFinishedBloc(
+                                config: config,
+                                mainRepository: sl(),
+                              )..add(SaveSessionHomeFinishedEvent());
+                            },
                             child: HomeFinishPage(),
                           );
                         },

@@ -31,10 +31,11 @@ class ImmediateWinRule implements BotRule {
     // In Ultimate mode, first check for a move that wins the entire big grid.
     final bigWinMoves = <ValidMove>[];
     final smallWinMoves = <ValidMove>[];
+    final botCell = BoardAnalyzer.toCellSymbol(bot);
 
     for (final move in context.validMoves) {
-      final smallGrid = List<PlayerSymbol>.from(grid.smallGridItems[move.indexBig]);
-      smallGrid[move.indexSmall] = bot;
+      final smallGrid = List<CellSymbol>.from(grid.smallGridItems[move.indexBig]);
+      smallGrid[move.indexSmall] = botCell;
 
       final smallWinner = checkGridWinnerHandler(
         grid: smallGrid,
@@ -42,17 +43,17 @@ class ImmediateWinRule implements BotRule {
         winLength: grid.smallGridWinLength,
       );
 
-      if (smallWinner != bot) continue;
+      if (smallWinner != botCell) continue;
 
-      final bigGrid = List<PlayerSymbol>.from(grid.bigGridItems);
-      bigGrid[move.indexBig] = bot;
+      final bigGrid = List<CellSymbol>.from(grid.bigGridItems);
+      bigGrid[move.indexBig] = botCell;
       final bigWinner = checkGridWinnerHandler(
         grid: bigGrid,
         size: grid.bigGridCrossAxisCount,
         winLength: grid.bigGridWinLength,
       );
 
-      if (bigWinner == bot) {
+      if (bigWinner == botCell) {
         bigWinMoves.add(move);
       } else {
         smallWinMoves.add(move);
@@ -105,6 +106,7 @@ class BlockWinRule implements BotRule {
 
     final bigBlockMoves = <ValidMove>[];
     final smallBlockMoves = <ValidMove>[];
+    final opponentCell = BoardAnalyzer.toCellSymbol(opponent);
 
     final permissibleBigIndices = {
       for (final m in context.validMoves) m.indexBig,
@@ -119,14 +121,14 @@ class BlockWinRule implements BotRule {
       );
       if (oppWins.isEmpty) continue;
 
-      final simulatedBig = List<PlayerSymbol>.from(grid.bigGridItems);
-      simulatedBig[indexBig] = opponent;
+      final simulatedBig = List<CellSymbol>.from(grid.bigGridItems);
+      simulatedBig[indexBig] = opponentCell;
       final wouldWinBig = checkGridWinnerHandler(
             grid: simulatedBig,
             size: grid.bigGridCrossAxisCount,
             winLength: grid.bigGridWinLength,
           ) ==
-          opponent;
+          opponentCell;
 
       final sortedWins = oppWins.toList()..sort();
       for (final indexSmall in sortedWins) {
@@ -332,26 +334,27 @@ class ForcingMoveRule implements BotRule {
   }
 
   List<int> _findForcingCellsInGrid({
-    required List<PlayerSymbol> grid,
+    required List<CellSymbol> grid,
     required int size,
     required int winLength,
     required PlayerSymbol bot,
     required Set<int> oppForks,
   }) {
     final result = <int>[];
-    final simulated = List<PlayerSymbol>.from(grid);
+    final simulated = List<CellSymbol>.from(grid);
+    final botCell = BoardAnalyzer.toCellSymbol(bot);
 
     for (int i = 0; i < grid.length; i++) {
-      if (grid[i] != PlayerSymbol.empty) continue;
+      if (grid[i] != CellSymbol.empty) continue;
 
-      simulated[i] = bot;
+      simulated[i] = botCell;
       final threats = BoardAnalyzer.findImmediateWinningCells(
         grid: simulated,
         size: size,
         winLength: winLength,
         player: bot,
       );
-      simulated[i] = PlayerSymbol.empty;
+      simulated[i] = CellSymbol.empty;
 
       // A single-cell threat forces the opponent to occupy that cell.
       // It succeeds in preventing the fork if the forced cell is not a fork cell.
@@ -434,6 +437,8 @@ ValidMove _pickBestUltimateMove(BotContext context, List<ValidMove> candidates) 
   final grid = context.gridItems;
   final bot = context.botSymbol;
   final opponent = context.opponentSymbol;
+  final botCell = BoardAnalyzer.toCellSymbol(bot);
+  final opponentCell = BoardAnalyzer.toCellSymbol(opponent);
 
   ValidMove bestMove = candidates.first;
   double bestScore = double.negativeInfinity;
@@ -471,13 +476,13 @@ ValidMove _pickBestUltimateMove(BotContext context, List<ValidMove> candidates) 
       targetBig: nextBigIndex,
     );
 
-    if (targetBigStatus != PlayerSymbol.empty) {
+    if (targetBigStatus != CellSymbol.empty) {
       // Sending opponent to a completed board grants them a free choice.
       score -= 80.0;
     } else {
-      final targetSmallGrid = List<PlayerSymbol>.from(grid.smallGridItems[nextBigIndex]);
+      final targetSmallGrid = List<CellSymbol>.from(grid.smallGridItems[nextBigIndex]);
       if (nextBigIndex == move.indexBig) {
-        targetSmallGrid[move.indexSmall] = bot;
+        targetSmallGrid[move.indexSmall] = botCell;
       }
 
       final oppWinsInTarget = BoardAnalyzer.findImmediateWinningCells(
@@ -489,14 +494,14 @@ ValidMove _pickBestUltimateMove(BotContext context, List<ValidMove> candidates) 
 
       if (oppWinsInTarget.isNotEmpty) {
         // Check if winning targetBig would win the whole game for opponent.
-        final simulatedBig = List<PlayerSymbol>.from(grid.bigGridItems);
-        simulatedBig[nextBigIndex] = opponent;
+        final simulatedBig = List<CellSymbol>.from(grid.bigGridItems);
+        simulatedBig[nextBigIndex] = opponentCell;
         final oppWinsGame = checkGridWinnerHandler(
               grid: simulatedBig,
               size: grid.bigGridCrossAxisCount,
               winLength: grid.bigGridWinLength,
             ) ==
-            opponent;
+            opponentCell;
 
         score -= oppWinsGame ? 500.0 : 100.0;
       } else {
@@ -521,7 +526,7 @@ ValidMove _pickBestUltimateMove(BotContext context, List<ValidMove> candidates) 
   return bestMove;
 }
 
-PlayerSymbol _projectedBigCellStatus({
+CellSymbol _projectedBigCellStatus({
   required BotContext context,
   required int playedBig,
   required int playedSmall,
@@ -532,19 +537,19 @@ PlayerSymbol _projectedBigCellStatus({
     return grid.bigGridItems[targetBig];
   }
 
-  final simulatedSmall = List<PlayerSymbol>.from(grid.smallGridItems[playedBig]);
-  simulatedSmall[playedSmall] = context.botSymbol;
+  final simulatedSmall = List<CellSymbol>.from(grid.smallGridItems[playedBig]);
+  simulatedSmall[playedSmall] = BoardAnalyzer.toCellSymbol(context.botSymbol);
 
   final winner = checkGridWinnerHandler(
     grid: simulatedSmall,
     size: grid.smallGridCrossAxisCount,
     winLength: grid.smallGridWinLength,
   );
-  if (winner == PlayerSymbol.x || winner == PlayerSymbol.o) {
+  if (winner == CellSymbol.x || winner == CellSymbol.o) {
     return winner;
   }
-  if (simulatedSmall.every((cell) => cell != PlayerSymbol.empty)) {
-    return PlayerSymbol.draw;
+  if (simulatedSmall.every((cell) => cell != CellSymbol.empty)) {
+    return CellSymbol.draw;
   }
-  return PlayerSymbol.empty;
+  return CellSymbol.empty;
 }

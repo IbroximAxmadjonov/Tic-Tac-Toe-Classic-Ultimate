@@ -24,16 +24,16 @@ MakeMoveResult makeMoveHandler({
   final currentBigCell = gridItems.bigGridItems[indexBig];
   final currentSmallCell = gridItems.smallGridItems[indexBig][indexSmall];
 
-  if (currentBigCell != PlayerSymbol.empty ||
-      currentSmallCell != PlayerSymbol.empty) {
+  if (currentBigCell != CellSymbol.empty ||
+      currentSmallCell != CellSymbol.empty) {
     return const MoveInvalid();
   }
   // Создаём копии игрового поля.
   final newSmallGridItems = gridItems.smallGridItems
-      .map((innerList) => List<PlayerSymbol>.from(innerList))
+      .map((innerList) => List<CellSymbol>.from(innerList))
       .toList();
 
-  final newBigGridItems = List<PlayerSymbol>.from(gridItems.bigGridItems);
+  final newBigGridItems = List<CellSymbol>.from(gridItems.bigGridItems);
 
   final newPermissibleBigGrid = List<Permission>.filled(
     gridItems.bigGridItems.length,
@@ -42,7 +42,11 @@ MakeMoveResult makeMoveHandler({
 
   // Размещаем символ текущего игрока.
   final symbol = gameState.currentSymbol;
-  newSmallGridItems[indexBig][indexSmall] = symbol;
+  if (symbol == PlayerSymbol.x) {
+    newSmallGridItems[indexBig][indexSmall] = CellSymbol.x;
+  } else {
+    newSmallGridItems[indexBig][indexSmall] = CellSymbol.o;
+  }
 
   // Проверяем победу в маленькой сетке.
   final smallWinner = checkGridWinnerHandler(
@@ -51,23 +55,23 @@ MakeMoveResult makeMoveHandler({
     winLength: winSmallLength,
   );
 
-  if (smallWinner == PlayerSymbol.x || smallWinner == PlayerSymbol.o) {
+  if (smallWinner == CellSymbol.x || smallWinner == CellSymbol.o) {
     newBigGridItems[indexBig] = smallWinner;
   } else if (newSmallGridItems[indexBig].every(
-    (cell) => cell != PlayerSymbol.empty,
+    (cell) => cell != CellSymbol.empty,
   )) {
     // Маленькая сетка заполнена, но победителя нет.
-    newBigGridItems[indexBig] = PlayerSymbol.draw;
+    newBigGridItems[indexBig] = CellSymbol.draw;
   }
 
   /// Если целевая большая сетка уже завершена,
   /// следующий игрок сможет выбрать другую доступную сетку.
   final nextBigGridIndex = sizeBigGrid == 1 ? 0 : indexSmall;
-  if (newBigGridItems[nextBigGridIndex] == PlayerSymbol.empty) {
+  if (newBigGridItems[nextBigGridIndex] == CellSymbol.empty) {
     newPermissibleBigGrid[nextBigGridIndex] = Permission.permissible;
   } else {
     for (int i = 0; i < newPermissibleBigGrid.length; i++) {
-      if (newBigGridItems[i] == PlayerSymbol.empty) {
+      if (newBigGridItems[i] == CellSymbol.empty) {
         newPermissibleBigGrid[i] = Permission.permissible;
       } else {
         newPermissibleBigGrid[i] = Permission.notPermissible;
@@ -96,22 +100,25 @@ MakeMoveResult makeMoveHandler({
     winLength: winBigLength,
   );
 
-  if (bigWinner == PlayerSymbol.x || bigWinner == PlayerSymbol.o) {
+  if (bigWinner == CellSymbol.x || bigWinner == CellSymbol.o) {
     return MoveFinished(
       gridItems: updatedGridItems,
-      gameState: updatedGameState.copyWith(gameStatus: GameStatus.finish),
-      gameResult: bigWinner == PlayerSymbol.x
+      gameState: updatedGameState.copyWith(isFinished: true),
+      gameResult: bigWinner == CellSymbol.x
           ? GameResult.playerXWon
           : GameResult.playerOWon,
     );
-  } else if (newBigGridItems.every((cell) => cell != PlayerSymbol.empty)) {
+  } else if (newBigGridItems.every((cell) => cell != CellSymbol.empty)) {
     // Ничья на всем поле
     return MoveFinished(
       gridItems: updatedGridItems,
-      gameState: updatedGameState.copyWith(gameStatus: GameStatus.finish),
+      gameState: updatedGameState.copyWith(isFinished: true),
       gameResult: GameResult.draw,
     );
   }
   // Публикуем обновлённое состояние игры.
-  return MoveSuccessful(gridItems: updatedGridItems, gameState: updatedGameState);
+  return MoveSuccessful(
+    gridItems: updatedGridItems,
+    gameState: updatedGameState,
+  );
 }

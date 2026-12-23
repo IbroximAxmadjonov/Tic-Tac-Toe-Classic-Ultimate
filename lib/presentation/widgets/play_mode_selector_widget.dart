@@ -5,9 +5,9 @@ import 'widgets.dart';
 
 class PlayModeSelectorWidget extends StatelessWidget {
   final PlayMode playMode;
-  final BotSymbol? botSymbol;
+  final PlayerSymbol? botSymbol;
   final ValueChanged<PlayMode> onPlayModeChanged;
-  final ValueChanged<BotSymbol> onBotSymbolChanged;
+  final ValueChanged<PlayerSymbol> onBotSymbolChanged;
 
   const PlayModeSelectorWidget({
     super.key,
@@ -58,21 +58,21 @@ class PlayModeSelectorWidget extends StatelessWidget {
                 children: [
                   Expanded(
                     child: TileWidget(
-                      value: BotSymbol.x,
+                      value: PlayerSymbol.x,
                       title: 'BotX',
-                      isSelected: botSymbol == BotSymbol.x,
+                      isSelected: botSymbol == PlayerSymbol.x,
                       onSelected: (value) =>
-                          onBotSymbolChanged(value as BotSymbol),
+                          onBotSymbolChanged(value as PlayerSymbol),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: TileWidget(
-                      value: BotSymbol.o,
+                      value: PlayerSymbol.o,
                       title: 'BotO',
-                      isSelected: botSymbol == BotSymbol.o,
+                      isSelected: botSymbol == PlayerSymbol.o,
                       onSelected: (value) =>
-                          onBotSymbolChanged(value as BotSymbol),
+                          onBotSymbolChanged(value as PlayerSymbol),
                     ),
                   ),
                 ],

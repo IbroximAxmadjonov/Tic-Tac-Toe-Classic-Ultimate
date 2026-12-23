@@ -34,7 +34,7 @@ class SettingBloc extends HydratedBloc<SettingEvent, SettingState> {
       emit(
         state.copyWith(
           playMode: PlayMode.withBot,
-          botSymbol: state.botSymbol ?? BotSymbol.x,
+          botSymbol: state.botSymbol ?? PlayerSymbol.x,
         ),
       );
     });

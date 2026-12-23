@@ -7,7 +7,7 @@ class HomeSetupState extends Equatable {
   final int selectedSize;
   final SaveGame saveGame;
   final PlayMode playMode;
-  final BotSymbol? botSymbol;
+  final PlayerSymbol? botSymbol;
 
   const HomeSetupState({
     this.gameMode = InitialState.gameMode,
@@ -40,7 +40,7 @@ class HomeSetupState extends Equatable {
       playMode: playMode ?? this.playMode,
       botSymbol: identical(botSymbol, _keepBotSymbol)
           ? this.botSymbol
-          : botSymbol as BotSymbol?,
+          : botSymbol as PlayerSymbol?,
     );
   }
 }

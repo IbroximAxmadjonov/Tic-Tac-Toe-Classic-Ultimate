@@ -1,12 +1,12 @@
 import '../constants/enums.dart';
 
-PlayerSymbol checkGridWinnerHandler({
-  required List<PlayerSymbol> grid,
+CellSymbol checkGridWinnerHandler({
+  required List<CellSymbol> grid,
   required int size,
   required int winLength,
 }) {
   if (winLength < 1 || winLength > size) {
-    return PlayerSymbol.empty;
+    return CellSymbol.empty;
   }
 
   // Проверяем горизонтали.
@@ -14,7 +14,7 @@ PlayerSymbol checkGridWinnerHandler({
     for (int col = 0; col <= size - winLength; col++) {
       final first = grid[row * size + col];
 
-      if (first == PlayerSymbol.empty) continue;
+      if (first == CellSymbol.empty) continue;
 
       var won = true;
 
@@ -34,7 +34,7 @@ PlayerSymbol checkGridWinnerHandler({
     for (int row = 0; row <= size - winLength; row++) {
       final first = grid[row * size + col];
 
-      if (first == PlayerSymbol.empty) continue;
+      if (first == CellSymbol.empty) continue;
 
       var won = true;
 
@@ -54,7 +54,7 @@ PlayerSymbol checkGridWinnerHandler({
     for (int col = 0; col <= size - winLength; col++) {
       final first = grid[row * size + col];
 
-      if (first == PlayerSymbol.empty) continue;
+      if (first == CellSymbol.empty) continue;
 
       var won = true;
 
@@ -74,7 +74,7 @@ PlayerSymbol checkGridWinnerHandler({
     for (int col = winLength - 1; col < size; col++) {
       final first = grid[row * size + col];
 
-      if (first == PlayerSymbol.empty) continue;
+      if (first == CellSymbol.empty) continue;
 
       var won = true;
 
@@ -89,5 +89,5 @@ PlayerSymbol checkGridWinnerHandler({
     }
   }
 
-  return PlayerSymbol.empty;
+  return CellSymbol.empty;
 }

@@ -1,71 +1,69 @@
+import 'package:equatable/equatable.dart';
+
 import '../constants/enums.dart';
 
-class GridItemsEntity {
-  final List<PlayerSymbol> bigGridItems;
+class GridItemsEntity extends Equatable {
+  final List<CellSymbol> bigGridItems;
   final int bigGridCrossAxisCount;
   final int bigGridWinLength;
 
-  final List<List<PlayerSymbol>> smallGridItems;
+  final List<List<CellSymbol>> smallGridItems;
   final int smallGridCrossAxisCount;
   final int smallGridWinLength;
 
-  final int selectedSize;
-
-  GridItemsEntity({
+  const GridItemsEntity({
     required this.bigGridItems,
     required this.bigGridCrossAxisCount,
     required this.bigGridWinLength,
     required this.smallGridItems,
     required this.smallGridCrossAxisCount,
     required this.smallGridWinLength,
-    required this.selectedSize,
   });
 
   factory GridItemsEntity.classic() {
     return GridItemsEntity(
-      bigGridItems: List.filled(1, PlayerSymbol.empty),
+      bigGridItems: List.filled(1, CellSymbol.empty),
       bigGridCrossAxisCount: 1,
       bigGridWinLength: 1,
-      smallGridItems: [List.filled(9, PlayerSymbol.empty)],
+      smallGridItems: [List.filled(9, CellSymbol.empty)],
       smallGridCrossAxisCount: 3,
       smallGridWinLength: 3,
-      selectedSize: 4,
     );
   }
 
   factory GridItemsEntity.ultimate() {
     return GridItemsEntity(
-      bigGridItems: List.filled(9, PlayerSymbol.empty),
+      bigGridItems: List.filled(9, CellSymbol.empty),
       bigGridCrossAxisCount: 3,
       bigGridWinLength: 3,
-      smallGridItems: List.filled(9, List.filled(9, PlayerSymbol.empty)),
+      smallGridItems: List.generate(
+        9,
+        (_) => List.filled(9, CellSymbol.empty),
+      ),
       smallGridCrossAxisCount: 3,
       smallGridWinLength: 3,
-      selectedSize: 4,
     );
   }
 
   factory GridItemsEntity.expanded(int size) {
     return GridItemsEntity(
-      bigGridItems: List.filled(1, PlayerSymbol.empty),
+      bigGridItems: List.filled(1, CellSymbol.empty),
       bigGridCrossAxisCount: 1,
       bigGridWinLength: 1,
-      smallGridItems: [List.filled(size * size, PlayerSymbol.empty)],
+      smallGridItems: [List.filled(size * size, CellSymbol.empty)],
       smallGridCrossAxisCount: size,
       smallGridWinLength: size,
-      selectedSize: size,
     );
   }
 
   factory GridItemsEntity.threeInARow(int size) {
     return GridItemsEntity(
-      bigGridItems: List.filled(1, PlayerSymbol.empty),
+      bigGridItems: List.filled(1, CellSymbol.empty),
       bigGridCrossAxisCount: 1,
       bigGridWinLength: 1,
-      smallGridItems: [List.filled(size * size, PlayerSymbol.empty)],
+      smallGridItems: [List.filled(size * size, CellSymbol.empty)],
       smallGridCrossAxisCount: size,
       smallGridWinLength: 3,
-      selectedSize: size
     );
   }
 
@@ -79,18 +77,18 @@ class GridItemsEntity {
   }
 
   GridItemsEntity copyWith({
-    List<PlayerSymbol>? bigGridItems,
+    List<CellSymbol>? bigGridItems,
     int? bigGridCrossAxisCount,
     int? bigGridWinLength,
-    List<List<PlayerSymbol>>? smallGridItems,
+    List<List<CellSymbol>>? smallGridItems,
     int? smallGridCrossAxisCount,
     int? smallGridWinLength,
-    int? selectedSize
+    int? selectedSize,
   }) {
     return GridItemsEntity(
       // Создаем копию первого уровня
       bigGridItems: bigGridItems != null
-          ? List<PlayerSymbol>.from(bigGridItems)
+          ? List<CellSymbol>.from(bigGridItems)
           : this.bigGridItems,
       bigGridCrossAxisCount:
           bigGridCrossAxisCount ?? this.bigGridCrossAxisCount,
@@ -98,36 +96,21 @@ class GridItemsEntity {
 
       // ГЛУБОКАЯ КОПИЯ: клонируем внешний список и каждый вложенный список
       smallGridItems: smallGridItems != null
-          ? smallGridItems.map((list) => List<PlayerSymbol>.from(list)).toList()
+          ? smallGridItems.map((list) => List<CellSymbol>.from(list)).toList()
           : this.smallGridItems,
       smallGridCrossAxisCount:
           smallGridCrossAxisCount ?? this.smallGridCrossAxisCount,
       smallGridWinLength: smallGridWinLength ?? this.smallGridWinLength,
-      selectedSize: selectedSize ?? this.selectedSize
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'bigGridItems': bigGridItems,
-      'bigGridCrossAxisCount': bigGridCrossAxisCount,
-      'bigGridWinLength': bigGridWinLength,
-      'smallGridItems': smallGridItems,
-      'smallGridCrossAxisCount': smallGridCrossAxisCount,
-      'smallGridWinLength': smallGridWinLength,
-      'selectedSize' : selectedSize
-    };
-  }
-
-  factory GridItemsEntity.fromJson(Map<String, dynamic> map) {
-    return GridItemsEntity(
-      bigGridItems: map['bigGridItems'] as List<PlayerSymbol>,
-      bigGridCrossAxisCount: map['bigGridCrossAxisCount'] as int,
-      bigGridWinLength: map['bigGridWinLength'] as int,
-      smallGridItems: map['smallGridItems'] as List<List<PlayerSymbol>>,
-      smallGridCrossAxisCount: map['smallGridCrossAxisCount'] as int,
-      smallGridWinLength: map['smallGridWinLength'] as int,
-      selectedSize: map['selectedSize'] as int
-    );
-  }
+  @override
+  List<Object?> get props => [
+    bigGridItems,
+    bigGridCrossAxisCount,
+    bigGridWinLength,
+    smallGridItems,
+    smallGridCrossAxisCount,
+    smallGridWinLength,
+  ];
 }

@@ -1,69 +1,45 @@
+import 'package:equatable/equatable.dart';
+
 import '../constants/enums.dart';
 
-class GameStateEntity {
+class GameStateEntity extends Equatable {
   final PlayerSymbol currentSymbol;
-  final GameMode gameMode;
-  final GameStatus gameStatus;
   final int moveCount;
   final List<Permission> permissibleBigGrid;
-  final SaveGame saveGame;
+  final bool isFinished;
 
-  GameStateEntity({
+  const GameStateEntity({
     this.currentSymbol = PlayerSymbol.x,
-    required this.gameMode,
-    this.gameStatus = GameStatus.setup,
     this.moveCount = 0,
     required this.permissibleBigGrid,
-    required this.saveGame,
+    this.isFinished = false,
   });
+
+  factory GameStateEntity.initial(int bigGridLength) {
+    return GameStateEntity(
+      permissibleBigGrid: List.filled(bigGridLength, Permission.permissible),
+    );
+  }
 
   GameStateEntity copyWith({
     PlayerSymbol? currentSymbol,
-    GameMode? gameMode,
-    GameStatus? gameStatus,
     int? moveCount,
     List<Permission>? permissibleBigGrid,
-    SaveGame? saveGame,
+    bool? isFinished,
   }) {
     return GameStateEntity(
       currentSymbol: currentSymbol ?? this.currentSymbol,
-      gameMode: gameMode ?? this.gameMode,
-      gameStatus: gameStatus ?? this.gameStatus,
       moveCount: moveCount ?? this.moveCount,
       permissibleBigGrid: permissibleBigGrid ?? this.permissibleBigGrid,
-      saveGame: saveGame ?? this.saveGame,
+      isFinished: isFinished ?? this.isFinished,
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'currentSymbol': currentSymbol.name,
-      'gameMode': gameMode.name,
-      'gameStatus': gameStatus.name,
-      'moveCount': moveCount,
-      'permissibleBigGrid': permissibleBigGrid,
-      'saveGame': saveGame.name,
-    };
-  }
-
-  factory GameStateEntity.fromJson(Map<String, dynamic> map) {
-    return GameStateEntity(
-      currentSymbol: PlayerSymbol.values.firstWhere(
-        (symbol) => symbol.name == map['currentSymbol'],
-      ),
-      gameMode: GameMode.values.firstWhere(
-        (mode) => mode.name == map['gameMode'],
-      ),
-      gameStatus: GameStatus.values.firstWhere(
-        (status) => status.name == map['gameStatus'],
-      ),
-      moveCount: map['moveCount'] as int,
-      permissibleBigGrid: List<Permission>.from(
-        map['permissibleBigGrid'] as List<dynamic>,
-      ),
-      saveGame: SaveGame.values.firstWhere(
-        (save) => save.name == map['saveGame'],
-      ),
-    );
-  }
+  @override
+  List<Object?> get props => [
+    currentSymbol,
+    moveCount,
+    permissibleBigGrid,
+    isFinished,
+  ];
 }

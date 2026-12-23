@@ -5,31 +5,22 @@ class HomeFinishedState extends Equatable {
   final GridItemsEntity gameGridItems;
   final GameResult winnerPlayer;
   final String sessionName;
-  final String playerX;
-  final String playerO;
-  final PlayMode playMode;
-  final BotSymbol? botSymbol;
+  final GameConfigEntity gameConfig;
 
   const HomeFinishedState({
-    required this.gameState,
-    required this.playerX,
-    required this.playerO,
     required this.sessionName,
     required this.winnerPlayer,
+    required this.gameState,
     required this.gameGridItems,
-    required this.playMode,
-    required this.botSymbol,
+    required this.gameConfig,
   });
 
   @override
   List<Object?> get props => [
     gameState,
-    playerX,
-    playerO,
     sessionName,
     winnerPlayer,
     gameGridItems,
-    playMode,
-    botSymbol,
+    gameConfig,
   ];
 }

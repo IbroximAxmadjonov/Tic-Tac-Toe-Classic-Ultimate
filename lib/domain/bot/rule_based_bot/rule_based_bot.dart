@@ -23,11 +23,12 @@ class RuleBasedBot {
               ],
         );
 
-  /// Selects a deterministic valid move for [gameState.currentSymbol]
+  /// Selects a deterministic valid move for [gameConfig.currentSymbol]
   /// according to the prioritized [rules].
   BotMove selectMove({
     required GridItemsEntity gridItems,
     required GameStateEntity gameState,
+    required GameMode gameMode,
   }) {
     _validateInput(gridItems: gridItems, gameState: gameState);
 
@@ -45,7 +46,7 @@ class RuleBasedBot {
 
     final context = BotContext(
       gridItems: gridItems,
-      gameState: gameState,
+      gameMode: gameMode,
       botSymbol: botSymbol,
       opponentSymbol: opponentSymbol,
       validMoves: validMoves,
@@ -65,9 +66,9 @@ class RuleBasedBot {
     required GridItemsEntity gridItems,
     required GameStateEntity gameState,
   }) {
-    if (gameState.gameStatus != GameStatus.playing) {
+    if (gameState.isFinished) {
       throw StateError(
-        'Cannot select a move when gameStatus is ${gameState.gameStatus}.',
+        'Cannot select a move when game is finished: ${gameState.isFinished}.',
       );
     }
 
@@ -137,13 +138,13 @@ class RuleBasedBot {
       if (gameState.permissibleBigGrid[indexBig] == Permission.notPermissible) {
         continue;
       }
-      if (gridItems.bigGridItems[indexBig] != PlayerSymbol.empty) {
+      if (gridItems.bigGridItems[indexBig] != CellSymbol.empty) {
         continue;
       }
 
       final smallGrid = gridItems.smallGridItems[indexBig];
       for (int indexSmall = 0; indexSmall < smallGrid.length; indexSmall++) {
-        if (smallGrid[indexSmall] == PlayerSymbol.empty) {
+        if (smallGrid[indexSmall] == CellSymbol.empty) {
           moves.add(ValidMove(indexBig: indexBig, indexSmall: indexSmall));
         }
       }

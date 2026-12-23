@@ -1,6 +1,8 @@
+import 'package:equatable/equatable.dart';
+
 import '../constants/enums.dart';
 
-class GameSessionEntity {
+class GameSessionEntity extends Equatable {
   final int id;
   final String sessionName;
   final String playerX;
@@ -9,7 +11,7 @@ class GameSessionEntity {
   final DateTime playedAt;
   final GameMode gameMode;
 
-  GameSessionEntity({
+  const GameSessionEntity({
     required this.id,
     required this.sessionName,
     required this.playerX,
@@ -38,4 +40,15 @@ class GameSessionEntity {
       gameMode: gameMode ?? this.gameMode,
     );
   }
+
+  @override
+  List<Object?> get props => [
+    id,
+    sessionName,
+    playerX,
+    playerO,
+    result,
+    playedAt,
+    gameMode,
+  ];
 }

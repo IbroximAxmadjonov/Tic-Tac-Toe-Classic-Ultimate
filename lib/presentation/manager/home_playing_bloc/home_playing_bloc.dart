@@ -15,10 +15,21 @@ part 'home_playing_state.dart';
 class HomePlayingBloc extends Bloc<HomePlayingEvent, HomePlayingState> {
   final RuleBasedBot _ruleBasedBot;
 
-  HomePlayingBloc(super.initialState, {required this._ruleBasedBot}) {
+  HomePlayingBloc({
+    required GameConfigEntity gameConfig,
+    required this._ruleBasedBot,
+  }) : super(_buildInitialState(gameConfig)) {
+    on<StartHomePlayingEvent>(_onStartHomePlayingEvent);
     on<OnTappedHomePlayingEvent>(_onTappedHomePlayingEvent);
     on<BotTurnHomeEvent>(_onBotTurnHomeEvent);
-    on<CanselHomePlayingEvent>(_onCanselHomePlayingEvent);
+    on<ExitHomePlayingEvent>(_onExitHomePlayingEvent);
+    on<RestartHomePlayingEvent>(_onRestartHomePlayingEvent);
+  }
+  FutureOr<void> _onStartHomePlayingEvent(
+    StartHomePlayingEvent event,
+    Emitter<HomePlayingState> emit,
+  ) async {
+    _scheduleBotTurn(state);
   }
 
   FutureOr<void> _onTappedHomePlayingEvent(
@@ -45,6 +56,7 @@ class HomePlayingBloc extends Bloc<HomePlayingEvent, HomePlayingState> {
     final move = _ruleBasedBot.selectMove(
       gridItems: state.gridItems,
       gameState: state.gameState,
+      gameMode: state.gameConfig.gameMode,
     );
     _applyMove(
       state: state,
@@ -55,12 +67,34 @@ class HomePlayingBloc extends Bloc<HomePlayingEvent, HomePlayingState> {
     );
   }
 
-  FutureOr<void> _onCanselHomePlayingEvent(
-    CanselHomePlayingEvent event,
+  FutureOr<void> _onExitHomePlayingEvent(
+    ExitHomePlayingEvent event,
     Emitter<HomePlayingState> emit,
-  ) async {
-    final toSetup = state.gameState.copyWith(gameStatus: GameStatus.setup);
-    emit(state.copyWith(gameState: toSetup));
+  ) {
+    emit(state.copyWith(gameState: state.gameState.copyWith(moveCount: -1)));
+  }
+
+  FutureOr<void> _onRestartHomePlayingEvent(
+    RestartHomePlayingEvent event,
+    Emitter<HomePlayingState> emit,
+  ) {
+    final gridItems = state.gridItems;
+    final gameConfig = state.gameConfig;
+
+    final updatedGridItems = GridItemsEntity.byMode(
+      mode: gameConfig.gameMode,
+      size: gridItems.smallGridCrossAxisCount,
+    );
+    final updatedGameState = GameStateEntity.initial(
+      gridItems.bigGridItems.length,
+    );
+    final restart = state.copyWith(
+      gridItems: updatedGridItems,
+      gameState: updatedGameState,
+    );
+
+    emit(restart);
+    _scheduleBotTurn(restart);
   }
 
   void _applyMove({
@@ -96,9 +130,30 @@ class HomePlayingBloc extends Bloc<HomePlayingEvent, HomePlayingState> {
   }
 
   /// Ставит ход бота в очередь только если сейчас его очередь и партия идёт.
-  void _scheduleBotTurn(HomePlayingState playing) {
+  void _scheduleBotTurn(HomePlayingState playing) async {
     if (!playing.isBotTurn) return;
-    Duration(seconds: 1);
+    await Future.delayed(Duration(seconds: 1));
     add(BotTurnHomeEvent());
+  }
+
+  static HomePlayingState _buildInitialState(GameConfigEntity config) {
+    final gridItems = GridItemsEntity.byMode(
+      mode: config.gameMode,
+      size: config.boardSize,
+    );
+    final normalizedConfig = config.playMode == PlayMode.withPlayer
+        ? config.copyWith(
+            botSymbol: null,
+          ) // если copyWith поддерживает сброс в null
+        : config;
+    // final normalizedBotSymbol = switch (config.playMode) {
+    //   PlayMode.withPlayer => null,
+    //   PlayMode.withBot => config.botSymbol ?? PlayerSymbol.x,
+    // };
+    return HomePlayingState(
+      gridItems: gridItems,
+      gameState: GameStateEntity.initial(gridItems.bigGridItems.length),
+      gameConfig: normalizedConfig,
+    );
   }
 }

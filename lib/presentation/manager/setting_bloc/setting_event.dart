@@ -43,7 +43,7 @@ class ChangeSaveGameSettingEvent extends SettingEvent {
 }
 
 class ChangeBotSymbolSettingEvent extends SettingEvent {
-  final BotSymbol botSymbol;
+  final PlayerSymbol botSymbol;
 
   const ChangeBotSymbolSettingEvent({required this.botSymbol});
 

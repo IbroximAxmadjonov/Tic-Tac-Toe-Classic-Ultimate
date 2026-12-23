@@ -12,21 +12,33 @@ part 'home_finished_state.dart';
 
 class HomeFinishedBloc extends Bloc<HomeFinishedEvent, HomeFinishedState> {
   final MainRepository _mainRepository;
-  HomeFinishedBloc(super.initialState, {required this._mainRepository}) {
-    on<FinishGameHomeFinishedEvent>(_onFinishGameHomeFinishedEvent);
+  HomeFinishedBloc({
+    required FinishGameConfigEntity config,
+    required this._mainRepository,
+  }) : super(
+         HomeFinishedState(
+           sessionName:
+               '${config.gameConfig.playerX} vs ${config.gameConfig.playerO}',
+           winnerPlayer: config.winnerPlayer,
+           gameState: config.gameState,
+           gameGridItems: config.gridItems,
+           gameConfig: config.gameConfig,
+         ),
+       ) {
+    on<SaveSessionHomeFinishedEvent>(_onSaveSessionHomeFinishedEvent);
   }
 
-  FutureOr<void> _onFinishGameHomeFinishedEvent(
-    FinishGameHomeFinishedEvent event,
+  FutureOr<void> _onSaveSessionHomeFinishedEvent(
+      SaveSessionHomeFinishedEvent event,
     Emitter<HomeFinishedState> emit,
   ) async {
-    if (state.gameState.saveGame == SaveGame.yes) {
+    if (state.gameConfig.saveGame == SaveGame.yes) {
       await _mainRepository.createSession(
         sessionName: state.sessionName,
-        playerX: state.playerX,
-        playerO: state.playerO,
+        playerX: state.gameConfig.playerX,
+        playerO: state.gameConfig.playerO,
         winnerPlayer: state.winnerPlayer,
-        mode: state.gameState.gameMode,
+        mode: state.gameConfig.gameMode,
       );
     }
   }

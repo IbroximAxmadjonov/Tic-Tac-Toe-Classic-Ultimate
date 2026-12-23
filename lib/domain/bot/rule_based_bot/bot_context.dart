@@ -10,18 +10,18 @@ class ValidMove {
 
 class BotContext {
   final GridItemsEntity gridItems;
-  final GameStateEntity gameState;
+  final GameMode gameMode;
   final PlayerSymbol botSymbol;
   final PlayerSymbol opponentSymbol;
   final List<ValidMove> validMoves;
 
   BotContext({
     required this.gridItems,
-    required this.gameState,
+    required this.gameMode,
     required this.botSymbol,
     required this.opponentSymbol,
     required this.validMoves,
   });
 
-  bool get isUltimate => gameState.gameMode == GameMode.ultimate;
+  bool get isUltimate => gameMode == GameMode.ultimate;
 }

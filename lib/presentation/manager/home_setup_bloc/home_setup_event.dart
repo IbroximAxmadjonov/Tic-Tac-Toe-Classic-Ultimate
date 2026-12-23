@@ -14,7 +14,7 @@ class ResumeToHomeSetupEvent extends HomeSetupEvent {
   final int selectedSize;
   final SaveGame saveGame;
   final PlayMode playMode;
-  final BotSymbol? botSymbol;
+  final PlayerSymbol? botSymbol;
 
   ResumeToHomeSetupEvent({
     required this.gameMode,
@@ -75,7 +75,8 @@ class ChangePlayModeHomeSetupEvent extends HomeSetupEvent {
 
 /// ChangeBotSymbolHomeSetupEvent — изменить ход бота
 class ChangeBotSymbolHomeSetupEvent extends HomeSetupEvent {
-  final BotSymbol? botSymbol;
+  // final BotSymbol? botSymbol;
+  final PlayerSymbol? botSymbol;
 
   ChangeBotSymbolHomeSetupEvent({required this.botSymbol});
 

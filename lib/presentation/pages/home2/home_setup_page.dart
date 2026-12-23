@@ -6,7 +6,6 @@ import 'package:tic_tac_toe/generated/slang/slang.g.dart';
 import '../../../domain/constants/enums.dart';
 import '../../../domain/entities/entities.dart';
 import '../../../domain/routing/app_router.dart';
-import '../../manager/home_playing_bloc/home_playing_bloc.dart';
 import '../../manager/home_setup_bloc/home_setup_bloc.dart';
 import '../../widgets/widgets.dart';
 
@@ -32,34 +31,19 @@ class HomeSetupPage extends StatelessWidget {
       );
       return;
     }
-    final playerX = playerXController.text.isEmpty
-        ? context.t.setup.player_x
-        : playerXController.text;
-    final playerO = playerOController.text.isEmpty
-        ? context.t.setup.player_o
-        : playerOController.text;
-    final startGridItems = GridItemsEntity.byMode(
-      mode: state.gameMode,
-      size: state.selectedSize,
-    );
-    final startGameState = GameStateEntity(
-      gameMode: state.gameMode,
-      permissibleBigGrid: List.filled(
-        startGridItems.bigGridItems.length,
-        Permission.permissible,
-      ),
-      gameStatus: GameStatus.playing,
-      saveGame: state.saveGame,
-    );
 
-    final extra = HomePlayingState(
-      playerX: playerX,
-      playerO: playerO,
-      gridItems: startGridItems,
-      gameState: startGameState,
+    final extra = GameConfigEntity(
+      gameMode: state.gameMode,
       playMode: state.playMode,
+      boardSize: state.selectedSize,
       botSymbol: state.botSymbol,
-      gameResult: GameResult.draw,
+      saveGame: state.saveGame,
+      playerX: playerXController.text.isEmpty
+          ? context.t.setup.player_x
+          : playerXController.text,
+      playerO: playerOController.text.isEmpty
+          ? context.t.setup.player_o
+          : playerOController.text,
     );
 
     context.pushNamed(RouteName.playingGame, extra: extra);

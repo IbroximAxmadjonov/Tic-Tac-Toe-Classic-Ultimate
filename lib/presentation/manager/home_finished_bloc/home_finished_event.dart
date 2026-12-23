@@ -12,7 +12,7 @@ sealed class HomeFinishedEvent extends Equatable {}
 //   List<Object?> get props => [];
 // }
 
-class FinishGameHomeFinishedEvent extends HomeFinishedEvent {
+class SaveSessionHomeFinishedEvent extends HomeFinishedEvent {
   @override
   List<Object?> get props => [];
 }

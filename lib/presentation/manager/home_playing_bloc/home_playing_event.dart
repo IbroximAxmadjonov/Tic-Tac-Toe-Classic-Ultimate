@@ -2,6 +2,11 @@ part of 'home_playing_bloc.dart';
 
 abstract class HomePlayingEvent extends Equatable {}
 
+class StartHomePlayingEvent extends HomePlayingEvent {
+  @override
+  List<Object?> get props => [];
+}
+
 class OnTappedHomePlayingEvent extends HomePlayingEvent {
   final int indexOfBigGrid;
   final int indexOfSmallGrid;
@@ -21,9 +26,12 @@ class BotTurnHomeEvent extends HomePlayingEvent {
   List<Object?> get props => [];
 }
 
-class CanselHomePlayingEvent extends HomePlayingEvent {
+class ExitHomePlayingEvent extends HomePlayingEvent {
   @override
   List<Object?> get props => [];
 }
 
-
+class RestartHomePlayingEvent extends HomePlayingEvent {
+  @override
+  List<Object?> get props => [];
+}

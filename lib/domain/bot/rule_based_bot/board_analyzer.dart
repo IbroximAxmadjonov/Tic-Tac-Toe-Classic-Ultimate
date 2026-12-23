@@ -53,16 +53,22 @@ class BoardAnalyzer {
     });
   }
 
+  /// Converts a [PlayerSymbol] to the corresponding [CellSymbol].
+  static CellSymbol toCellSymbol(PlayerSymbol player) {
+    return player == PlayerSymbol.x ? CellSymbol.x : CellSymbol.o;
+  }
+
   /// Returns the distinct empty cell indices where placing [player]
   /// immediately completes a winning line of [winLength] on [grid].
   static Set<int> findImmediateWinningCells({
-    required List<PlayerSymbol> grid,
+    required List<CellSymbol> grid,
     required int size,
     required int winLength,
     required PlayerSymbol player,
   }) {
     final winningCells = <int>{};
     final lines = getWinningLines(size, winLength);
+    final playerCell = toCellSymbol(player);
 
     for (final line in lines) {
       int playerCount = 0;
@@ -72,9 +78,9 @@ class BoardAnalyzer {
 
       for (final index in line) {
         final cell = grid[index];
-        if (cell == player) {
+        if (cell == playerCell) {
           playerCount++;
-        } else if (cell == PlayerSymbol.empty) {
+        } else if (cell == CellSymbol.empty) {
           emptyCount++;
           emptyIndex = index;
         } else {
@@ -95,25 +101,25 @@ class BoardAnalyzer {
   /// at least two distinct empty cells where [player] can win immediately
   /// on their next turn.
   static List<int> findForkMoves({
-    required List<PlayerSymbol> grid,
+    required List<CellSymbol> grid,
     required int size,
     required int winLength,
     required PlayerSymbol player,
   }) {
     final forkMoves = <int>[];
-    final simulated = List<PlayerSymbol>.from(grid);
+    final simulated = List<CellSymbol>.from(grid);
 
     for (int i = 0; i < grid.length; i++) {
-      if (grid[i] != PlayerSymbol.empty) continue;
+      if (grid[i] != CellSymbol.empty) continue;
 
-      simulated[i] = player;
+      simulated[i] = toCellSymbol(player);
       final immediateWins = findImmediateWinningCells(
         grid: simulated,
         size: size,
         winLength: winLength,
         player: player,
       );
-      simulated[i] = PlayerSymbol.empty;
+      simulated[i] = CellSymbol.empty;
 
       if (immediateWins.length >= 2) {
         forkMoves.add(i);
@@ -125,7 +131,7 @@ class BoardAnalyzer {
 
   /// Computes a positional score for placing [player] at [cellIndex] on [grid].
   static double scoreCellPosition({
-    required List<PlayerSymbol> grid,
+    required List<CellSymbol> grid,
     required int size,
     required int winLength,
     required int cellIndex,
@@ -134,6 +140,8 @@ class BoardAnalyzer {
   }) {
     double score = 0;
     final lines = getWinningLines(size, winLength);
+    final playerCell = toCellSymbol(player);
+    final opponentCell = toCellSymbol(opponent);
 
     for (final line in lines) {
       if (!line.contains(cellIndex)) continue;
@@ -144,11 +152,11 @@ class BoardAnalyzer {
 
       for (final idx in line) {
         final cell = grid[idx];
-        if (cell == player) {
+        if (cell == playerCell) {
           playerCount++;
-        } else if (cell == opponent) {
+        } else if (cell == opponentCell) {
           opponentCount++;
-        } else if (cell == PlayerSymbol.draw) {
+        } else if (cell == CellSymbol.draw) {
           hasDraw = true;
           break;
         }
