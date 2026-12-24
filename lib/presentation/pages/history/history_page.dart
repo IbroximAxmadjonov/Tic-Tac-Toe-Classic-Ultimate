@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../domain/constants/enums.dart';
 import '../../../generated/slang/slang.g.dart';
 import '../../manager/sessions_bloc/sessions_bloc.dart';
 import '../../widgets/widgets.dart';
@@ -15,6 +16,7 @@ class HistoryPage extends StatelessWidget {
     required String sessionName,
     required String playerX,
     required String playerO,
+    required PlayMode playMode,
   }) {
     final sessionsBloc = context.read<SessionsBloc>();
     showDialog(
@@ -25,6 +27,7 @@ class HistoryPage extends StatelessWidget {
             sessionName: sessionName,
             playerX: playerX,
             playerO: playerO,
+            playMode: playMode,
             onDelete: () {
               sessionsBloc.add(DeleteSessionEvent(sessionId: sessionId));
               Navigator.of(dialogContext).pop();
@@ -64,6 +67,7 @@ class HistoryPage extends StatelessWidget {
                     sessionName: state.sessionsList[index].sessionName,
                     playerX: state.sessionsList[index].playerX,
                     playerO: state.sessionsList[index].playerO,
+                    playMode: state.sessionsList[index].playMode,
                   );
                 },
                 child: GameSessionCard(

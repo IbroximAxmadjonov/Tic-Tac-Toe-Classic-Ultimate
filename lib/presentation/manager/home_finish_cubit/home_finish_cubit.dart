@@ -28,13 +28,15 @@ class HomeFinishCubit extends Cubit<HomeFinishState> {
   }
 
   FutureOr<void> createSession() async {
-    if (state.gameState.isFinished && state.gameConfig.saveGame == SaveGame.yes) {
+    if (state.gameState.isFinished &&
+        state.gameConfig.saveGame == SaveGame.yes) {
       await _mainRepository.createSession(
         sessionName: state.sessionName,
         playerX: state.gameConfig.playerX,
         playerO: state.gameConfig.playerO,
         winnerPlayer: state.winnerPlayer,
-        mode: state.gameConfig.gameMode,
+        gameMode: state.gameConfig.gameMode,
+        playMode: state.gameConfig.playMode,
       );
     }
   }

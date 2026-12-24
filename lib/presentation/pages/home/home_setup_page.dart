@@ -16,22 +16,41 @@ class HomeSetupPage extends StatelessWidget {
   final TextEditingController playerOController = TextEditingController();
 
   bool _needsNames(HomeSetupState state) {
-    return state.saveGame == SaveGame.yes &&
-        state.playMode == PlayMode.withPlayer;
+    return state.saveGame == SaveGame.yes;
+  }
+
+  bool _needsPlayerX(HomeSetupState state) {
+    return _needsNames(state) &&
+        (state.playMode == PlayMode.withPlayer ||
+            state.botSymbol != PlayerSymbol.x);
+  }
+
+  bool _needsPlayerO(HomeSetupState state) {
+    return _needsNames(state) &&
+        (state.playMode == PlayMode.withPlayer ||
+            state.botSymbol != PlayerSymbol.o);
   }
 
   /// Валидация перед запуском игры.
   bool _canStart(BuildContext context, HomeSetupState state) {
-    if (!_needsNames(state)) return true;
-    return playerXController.text.trim().isNotEmpty &&
-        playerOController.text.trim().isNotEmpty;
+    if (_needsPlayerX(state) && playerXController.text.trim().isEmpty) {
+      return false;
+    }
+    if (_needsPlayerO(state) && playerOController.text.trim().isEmpty) {
+      return false;
+    }
+    return true;
   }
 
   void _onStartPressed(BuildContext context, HomeSetupState state) {
     if (!_canStart(context, state)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Select both players before starting the game.'),
+        SnackBar(
+          content: Text(
+            state.playMode == PlayMode.withBot
+                ? 'Enter player name before starting the game.'
+                : 'Select both players before starting the game.',
+          ),
         ),
       );
       return;
@@ -143,7 +162,7 @@ class HomeSetupPage extends StatelessWidget {
                       },
                     ),
 
-                    // ── Players (появляется только при SaveGame.yes и PlayMode.withPlayer) ─────────────
+                    // ── Players (появляется при SaveGame.yes; в режиме с ботом — только для игрока) ──
                     AnimatedCrossFade(
                       duration: const Duration(milliseconds: 250),
                       crossFadeState: _needsNames(state)
@@ -157,23 +176,26 @@ class HomeSetupPage extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              // ── Player 1 (X) ─────────────────────────────────
-                              CreatePlayerWidget(
-                                title: context.t.setup.player_1_x,
-                                hintText: context.t.setup.player_name_hint,
-                                tooltipText: context.t.setup.clear_player,
-                                playerController: playerXController,
-                                playerSymbol: PlayerSymbol.x,
-                              ),
-                              const SizedBox(height: 10),
-                              // ── Player 2 (O) ─────────────────────────────────
-                              CreatePlayerWidget(
-                                title: context.t.setup.player_2_o,
-                                hintText: context.t.setup.player_name_hint,
-                                tooltipText: context.t.setup.clear_player,
-                                playerController: playerOController,
-                                playerSymbol: PlayerSymbol.o,
-                              ),
+                              if (_needsPlayerX(state))
+                                // ── Player 1 (X) ─────────────────────────────────
+                                CreatePlayerWidget(
+                                  title: context.t.setup.player_1_x,
+                                  hintText: context.t.setup.player_name_hint,
+                                  tooltipText: context.t.setup.clear_player,
+                                  playerController: playerXController,
+                                  playerSymbol: PlayerSymbol.x,
+                                ),
+                              if (_needsPlayerX(state) && _needsPlayerO(state))
+                                const SizedBox(height: 10),
+                              if (_needsPlayerO(state))
+                                // ── Player 2 (O) ─────────────────────────────────
+                                CreatePlayerWidget(
+                                  title: context.t.setup.player_2_o,
+                                  hintText: context.t.setup.player_name_hint,
+                                  tooltipText: context.t.setup.clear_player,
+                                  playerController: playerOController,
+                                  playerSymbol: PlayerSymbol.o,
+                                ),
                             ],
                           ),
                         ),

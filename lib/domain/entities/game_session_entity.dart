@@ -10,6 +10,7 @@ class GameSessionEntity extends Equatable {
   final GameResult result;
   final DateTime playedAt;
   final GameMode gameMode;
+  final PlayMode playMode;
 
   const GameSessionEntity({
     required this.id,
@@ -18,6 +19,7 @@ class GameSessionEntity extends Equatable {
     required this.playerO,
     required this.result,
     required this.gameMode,
+    required this.playMode,
     required this.playedAt,
   });
 
@@ -30,5 +32,6 @@ class GameSessionEntity extends Equatable {
     result,
     playedAt,
     gameMode,
+    playMode,
   ];
 }

@@ -138,7 +138,7 @@ class GameSessionCard extends StatelessWidget {
       case GameResult.draw:
         return colorScheme.secondary;
       case GameResult.botWon:
-        return colorScheme.tertiary;
+        return Colors.amber.shade700;
     }
   }
 

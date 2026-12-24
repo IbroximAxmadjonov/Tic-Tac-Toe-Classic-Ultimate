@@ -112,7 +112,12 @@ class HomePlayingBloc extends Bloc<HomePlayingEvent, HomePlayingState> {
         emit(next);
         if (scheduleBot) _scheduleBotTurn(next);
       case MoveFinished(:final gridItems, :final gameState, :final gameResult):
-        final isBotWon = state.gameConfig.playMode == PlayMode.withBot;
+        final isBotWon =
+            state.gameConfig.playMode == PlayMode.withBot &&
+            ((state.gameConfig.botSymbol == PlayerSymbol.x &&
+                    gameResult == GameResult.playerXWon) ||
+                (state.gameConfig.botSymbol == PlayerSymbol.o &&
+                    gameResult == GameResult.playerOWon));
         emit(
           state.copyWith(
             gridItems: gridItems,

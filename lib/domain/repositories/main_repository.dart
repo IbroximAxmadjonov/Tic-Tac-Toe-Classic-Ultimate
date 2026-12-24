@@ -12,7 +12,8 @@ abstract class MainRepository {
     required String playerX,
     required String playerO,
     required GameResult winnerPlayer,
-    required GameMode mode,
+    required GameMode gameMode,
+    required PlayMode playMode,
   });
 
   Future<void> updateSession({
@@ -43,6 +44,7 @@ class MainRepositoryImpl implements MainRepository {
               playerX: data.playerX,
               playerO: data.playerO,
               gameMode: data.gameMode,
+              playMode: data.playMode,
               result: data.result,
               playedAt: data.playedAt,
             ),
@@ -57,7 +59,8 @@ class MainRepositoryImpl implements MainRepository {
     required String playerX,
     required String playerO,
     required GameResult winnerPlayer,
-    required GameMode mode,
+    required GameMode gameMode,
+    required PlayMode playMode,
   }) async {
     final normalizedSessionName = sessionName.trim();
     if (normalizedSessionName.isEmpty) {
@@ -92,7 +95,8 @@ class MainRepositoryImpl implements MainRepository {
             playerX: normalizedPlayerX,
             playerO: normalizedPlayerO,
             result: winnerPlayer,
-            gameMode: mode,
+            gameMode: gameMode,
+            playMode: playMode,
             playedAt: DateTime.now(),
           ),
         );

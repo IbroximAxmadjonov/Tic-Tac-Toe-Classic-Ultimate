@@ -85,6 +85,15 @@ class $GameSessionsTableTable extends GameSessionsTable
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<GameMode>($GameSessionsTableTable.$convertergameMode);
+  @override
+  late final GeneratedColumnWithTypeConverter<PlayMode, String> playMode =
+      GeneratedColumn<String>(
+        'play_mode',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<PlayMode>($GameSessionsTableTable.$converterplayMode);
   static const VerificationMeta _playedAtMeta = const VerificationMeta(
     'playedAt',
   );
@@ -104,6 +113,7 @@ class $GameSessionsTableTable extends GameSessionsTable
     playerO,
     result,
     gameMode,
+    playMode,
     playedAt,
   ];
   @override
@@ -193,6 +203,12 @@ class $GameSessionsTableTable extends GameSessionsTable
           data['${effectivePrefix}game_mode'],
         )!,
       ),
+      playMode: $GameSessionsTableTable.$converterplayMode.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}play_mode'],
+        )!,
+      ),
       playedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}played_at'],
@@ -209,6 +225,8 @@ class $GameSessionsTableTable extends GameSessionsTable
       const EnumNameConverter<GameResult>(GameResult.values);
   static JsonTypeConverter2<GameMode, String, String> $convertergameMode =
       const EnumNameConverter<GameMode>(GameMode.values);
+  static JsonTypeConverter2<PlayMode, String, String> $converterplayMode =
+      const EnumNameConverter<PlayMode>(PlayMode.values);
 }
 
 class GameSessionsTableData extends DataClass
@@ -219,6 +237,7 @@ class GameSessionsTableData extends DataClass
   final String playerO;
   final GameResult result;
   final GameMode gameMode;
+  final PlayMode playMode;
   final DateTime playedAt;
   const GameSessionsTableData({
     required this.id,
@@ -227,6 +246,7 @@ class GameSessionsTableData extends DataClass
     required this.playerO,
     required this.result,
     required this.gameMode,
+    required this.playMode,
     required this.playedAt,
   });
   @override
@@ -246,6 +266,11 @@ class GameSessionsTableData extends DataClass
         $GameSessionsTableTable.$convertergameMode.toSql(gameMode),
       );
     }
+    {
+      map['play_mode'] = Variable<String>(
+        $GameSessionsTableTable.$converterplayMode.toSql(playMode),
+      );
+    }
     map['played_at'] = Variable<DateTime>(playedAt);
     return map;
   }
@@ -258,6 +283,7 @@ class GameSessionsTableData extends DataClass
       playerO: Value(playerO),
       result: Value(result),
       gameMode: Value(gameMode),
+      playMode: Value(playMode),
       playedAt: Value(playedAt),
     );
   }
@@ -278,6 +304,9 @@ class GameSessionsTableData extends DataClass
       gameMode: $GameSessionsTableTable.$convertergameMode.fromJson(
         serializer.fromJson<String>(json['gameMode']),
       ),
+      playMode: $GameSessionsTableTable.$converterplayMode.fromJson(
+        serializer.fromJson<String>(json['playMode']),
+      ),
       playedAt: serializer.fromJson<DateTime>(json['playedAt']),
     );
   }
@@ -295,6 +324,9 @@ class GameSessionsTableData extends DataClass
       'gameMode': serializer.toJson<String>(
         $GameSessionsTableTable.$convertergameMode.toJson(gameMode),
       ),
+      'playMode': serializer.toJson<String>(
+        $GameSessionsTableTable.$converterplayMode.toJson(playMode),
+      ),
       'playedAt': serializer.toJson<DateTime>(playedAt),
     };
   }
@@ -306,6 +338,7 @@ class GameSessionsTableData extends DataClass
     String? playerO,
     GameResult? result,
     GameMode? gameMode,
+    PlayMode? playMode,
     DateTime? playedAt,
   }) => GameSessionsTableData(
     id: id ?? this.id,
@@ -314,6 +347,7 @@ class GameSessionsTableData extends DataClass
     playerO: playerO ?? this.playerO,
     result: result ?? this.result,
     gameMode: gameMode ?? this.gameMode,
+    playMode: playMode ?? this.playMode,
     playedAt: playedAt ?? this.playedAt,
   );
   GameSessionsTableData copyWithCompanion(GameSessionsTableCompanion data) {
@@ -326,6 +360,7 @@ class GameSessionsTableData extends DataClass
       playerO: data.playerO.present ? data.playerO.value : this.playerO,
       result: data.result.present ? data.result.value : this.result,
       gameMode: data.gameMode.present ? data.gameMode.value : this.gameMode,
+      playMode: data.playMode.present ? data.playMode.value : this.playMode,
       playedAt: data.playedAt.present ? data.playedAt.value : this.playedAt,
     );
   }
@@ -339,6 +374,7 @@ class GameSessionsTableData extends DataClass
           ..write('playerO: $playerO, ')
           ..write('result: $result, ')
           ..write('gameMode: $gameMode, ')
+          ..write('playMode: $playMode, ')
           ..write('playedAt: $playedAt')
           ..write(')'))
         .toString();
@@ -352,6 +388,7 @@ class GameSessionsTableData extends DataClass
     playerO,
     result,
     gameMode,
+    playMode,
     playedAt,
   );
   @override
@@ -364,6 +401,7 @@ class GameSessionsTableData extends DataClass
           other.playerO == this.playerO &&
           other.result == this.result &&
           other.gameMode == this.gameMode &&
+          other.playMode == this.playMode &&
           other.playedAt == this.playedAt);
 }
 
@@ -375,6 +413,7 @@ class GameSessionsTableCompanion
   final Value<String> playerO;
   final Value<GameResult> result;
   final Value<GameMode> gameMode;
+  final Value<PlayMode> playMode;
   final Value<DateTime> playedAt;
   const GameSessionsTableCompanion({
     this.id = const Value.absent(),
@@ -383,6 +422,7 @@ class GameSessionsTableCompanion
     this.playerO = const Value.absent(),
     this.result = const Value.absent(),
     this.gameMode = const Value.absent(),
+    this.playMode = const Value.absent(),
     this.playedAt = const Value.absent(),
   });
   GameSessionsTableCompanion.insert({
@@ -392,12 +432,14 @@ class GameSessionsTableCompanion
     required String playerO,
     required GameResult result,
     required GameMode gameMode,
+    required PlayMode playMode,
     required DateTime playedAt,
   }) : sessionName = Value(sessionName),
        playerX = Value(playerX),
        playerO = Value(playerO),
        result = Value(result),
        gameMode = Value(gameMode),
+       playMode = Value(playMode),
        playedAt = Value(playedAt);
   static Insertable<GameSessionsTableData> custom({
     Expression<int>? id,
@@ -406,6 +448,7 @@ class GameSessionsTableCompanion
     Expression<String>? playerO,
     Expression<String>? result,
     Expression<String>? gameMode,
+    Expression<String>? playMode,
     Expression<DateTime>? playedAt,
   }) {
     return RawValuesInsertable({
@@ -415,6 +458,7 @@ class GameSessionsTableCompanion
       if (playerO != null) 'player_o': playerO,
       if (result != null) 'result': result,
       if (gameMode != null) 'game_mode': gameMode,
+      if (playMode != null) 'play_mode': playMode,
       if (playedAt != null) 'played_at': playedAt,
     });
   }
@@ -426,6 +470,7 @@ class GameSessionsTableCompanion
     Value<String>? playerO,
     Value<GameResult>? result,
     Value<GameMode>? gameMode,
+    Value<PlayMode>? playMode,
     Value<DateTime>? playedAt,
   }) {
     return GameSessionsTableCompanion(
@@ -435,6 +480,7 @@ class GameSessionsTableCompanion
       playerO: playerO ?? this.playerO,
       result: result ?? this.result,
       gameMode: gameMode ?? this.gameMode,
+      playMode: playMode ?? this.playMode,
       playedAt: playedAt ?? this.playedAt,
     );
   }
@@ -464,6 +510,11 @@ class GameSessionsTableCompanion
         $GameSessionsTableTable.$convertergameMode.toSql(gameMode.value),
       );
     }
+    if (playMode.present) {
+      map['play_mode'] = Variable<String>(
+        $GameSessionsTableTable.$converterplayMode.toSql(playMode.value),
+      );
+    }
     if (playedAt.present) {
       map['played_at'] = Variable<DateTime>(playedAt.value);
     }
@@ -479,6 +530,7 @@ class GameSessionsTableCompanion
           ..write('playerO: $playerO, ')
           ..write('result: $result, ')
           ..write('gameMode: $gameMode, ')
+          ..write('playMode: $playMode, ')
           ..write('playedAt: $playedAt')
           ..write(')'))
         .toString();
@@ -505,6 +557,7 @@ typedef $$GameSessionsTableTableCreateCompanionBuilder =
       required String playerO,
       required GameResult result,
       required GameMode gameMode,
+      required PlayMode playMode,
       required DateTime playedAt,
     });
 typedef $$GameSessionsTableTableUpdateCompanionBuilder =
@@ -515,6 +568,7 @@ typedef $$GameSessionsTableTableUpdateCompanionBuilder =
       Value<String> playerO,
       Value<GameResult> result,
       Value<GameMode> gameMode,
+      Value<PlayMode> playMode,
       Value<DateTime> playedAt,
     });
 
@@ -556,6 +610,12 @@ class $$GameSessionsTableTableFilterComposer
   ColumnWithTypeConverterFilters<GameMode, GameMode, String> get gameMode =>
       $composableBuilder(
         column: $table.gameMode,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<PlayMode, PlayMode, String> get playMode =>
+      $composableBuilder(
+        column: $table.playMode,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
@@ -604,6 +664,11 @@ class $$GameSessionsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get playMode => $composableBuilder(
+    column: $table.playMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get playedAt => $composableBuilder(
     column: $table.playedAt,
     builder: (column) => ColumnOrderings(column),
@@ -638,6 +703,9 @@ class $$GameSessionsTableTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<GameMode, String> get gameMode =>
       $composableBuilder(column: $table.gameMode, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<PlayMode, String> get playMode =>
+      $composableBuilder(column: $table.playMode, builder: (column) => column);
 
   GeneratedColumn<DateTime> get playedAt =>
       $composableBuilder(column: $table.playedAt, builder: (column) => column);
@@ -689,6 +757,7 @@ class $$GameSessionsTableTableTableManager
                 Value<String> playerO = const Value.absent(),
                 Value<GameResult> result = const Value.absent(),
                 Value<GameMode> gameMode = const Value.absent(),
+                Value<PlayMode> playMode = const Value.absent(),
                 Value<DateTime> playedAt = const Value.absent(),
               }) => GameSessionsTableCompanion(
                 id: id,
@@ -697,6 +766,7 @@ class $$GameSessionsTableTableTableManager
                 playerO: playerO,
                 result: result,
                 gameMode: gameMode,
+                playMode: playMode,
                 playedAt: playedAt,
               ),
           createCompanionCallback:
@@ -707,6 +777,7 @@ class $$GameSessionsTableTableTableManager
                 required String playerO,
                 required GameResult result,
                 required GameMode gameMode,
+                required PlayMode playMode,
                 required DateTime playedAt,
               }) => GameSessionsTableCompanion.insert(
                 id: id,
@@ -715,6 +786,7 @@ class $$GameSessionsTableTableTableManager
                 playerO: playerO,
                 result: result,
                 gameMode: gameMode,
+                playMode: playMode,
                 playedAt: playedAt,
               ),
           withReferenceMapper: (p0) => p0

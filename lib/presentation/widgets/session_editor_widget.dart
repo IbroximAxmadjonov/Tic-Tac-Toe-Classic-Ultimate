@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../domain/constants/enums.dart';
+
 class SessionEditorWidget extends StatefulWidget {
   const SessionEditorWidget({
     super.key,
     required this.sessionName,
     required this.playerX,
     required this.playerO,
+    required this.playMode,
     required this.onDelete,
     required this.onSave,
   });
@@ -14,6 +17,7 @@ class SessionEditorWidget extends StatefulWidget {
   final String sessionName;
   final String playerX;
   final String playerO;
+  final PlayMode playMode;
   final VoidCallback onDelete;
   final Function(String sessionName, String playerX, String playerO) onSave;
 
@@ -43,6 +47,12 @@ class _SessionEditorWidgetState extends State<SessionEditorWidget> {
     super.dispose();
   }
 
+  bool get _isBotX =>
+      widget.playMode == PlayMode.withBot && widget.playerX == 'Bot';
+
+  bool get _isBotO =>
+      widget.playMode == PlayMode.withBot && widget.playerO == 'Bot';
+
   String? _validateRequired(String? value, String errorMessage) {
     if (value == null || value.trim().isEmpty) {
       return errorMessage;
@@ -57,8 +67,8 @@ class _SessionEditorWidgetState extends State<SessionEditorWidget> {
 
     widget.onSave(
       _sessionNameController.text.trim(),
-      _playerXController.text.trim(),
-      _playerOController.text.trim(),
+      _isBotX ? widget.playerX : _playerXController.text.trim(),
+      _isBotO ? widget.playerO : _playerOController.text.trim(),
     );
   }
 
@@ -88,6 +98,7 @@ class _SessionEditorWidgetState extends State<SessionEditorWidget> {
               SizedBox(height: 16.h),
               TextFormField(
                 controller: _playerXController,
+                enabled: !_isBotX,
                 textAlign: TextAlign.center,
                 decoration: const InputDecoration(
                   labelText: 'Игрок X',
@@ -99,6 +110,7 @@ class _SessionEditorWidgetState extends State<SessionEditorWidget> {
               SizedBox(height: 16.h),
               TextFormField(
                 controller: _playerOController,
+                enabled: !_isBotO,
                 textAlign: TextAlign.center,
                 decoration: const InputDecoration(
                   labelText: 'Игрок O',

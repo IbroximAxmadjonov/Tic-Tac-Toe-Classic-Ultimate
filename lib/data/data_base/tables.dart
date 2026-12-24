@@ -15,5 +15,7 @@ class GameSessionsTable extends Table {
 
   TextColumn get gameMode => textEnum<GameMode>()();
 
+  TextColumn get playMode => textEnum<PlayMode>()();
+
   DateTimeColumn get playedAt => dateTime()();
 }
