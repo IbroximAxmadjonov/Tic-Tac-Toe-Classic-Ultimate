@@ -15,9 +15,14 @@ class HomeSetupPage extends StatelessWidget {
   final TextEditingController playerXController = TextEditingController();
   final TextEditingController playerOController = TextEditingController();
 
+  bool _needsNames(HomeSetupState state) {
+    return state.saveGame == SaveGame.yes &&
+        state.playMode == PlayMode.withPlayer;
+  }
+
   /// Валидация перед запуском игры.
   bool _canStart(BuildContext context, HomeSetupState state) {
-    if (state.saveGame == SaveGame.no) return true;
+    if (!_needsNames(state)) return true;
     return playerXController.text.trim().isNotEmpty &&
         playerOController.text.trim().isNotEmpty;
   }
@@ -32,18 +37,28 @@ class HomeSetupPage extends StatelessWidget {
       return;
     }
 
+
+    String resolveName(TextEditingController controller, String fallback) {
+      final name = controller.text.trim();
+      return _needsNames(state) && name.isNotEmpty ? name : fallback;
+    }
+
+    final isBotGame = state.playMode != PlayMode.withPlayer;
+    final isBotX = isBotGame && state.botSymbol == PlayerSymbol.x;
+    final isBotO = isBotGame && state.botSymbol == PlayerSymbol.o;
+
     final extra = GameConfigEntity(
       gameMode: state.gameMode,
       playMode: state.playMode,
       boardSize: state.selectedSize,
       botSymbol: state.botSymbol,
       saveGame: state.saveGame,
-      playerX: playerXController.text.isEmpty
-          ? context.t.setup.player_x
-          : playerXController.text.trim(),
-      playerO: playerOController.text.isEmpty
-          ? context.t.setup.player_o
-          : playerOController.text.trim(),
+      playerX: isBotX
+          ? 'Bot'
+          : resolveName(playerXController, context.t.setup.player_x),
+      playerO: isBotO
+          ? 'Bot'
+          : resolveName(playerOController, context.t.setup.player_o),
     );
 
     context.pushNamed(RouteName.playingGame, extra: extra);
@@ -128,10 +143,10 @@ class HomeSetupPage extends StatelessWidget {
                       },
                     ),
 
-                    // ── Players (появляется только при SaveGame.yes) ─────────────
+                    // ── Players (появляется только при SaveGame.yes и PlayMode.withPlayer) ─────────────
                     AnimatedCrossFade(
                       duration: const Duration(milliseconds: 250),
-                      crossFadeState: state.saveGame == SaveGame.yes
+                      crossFadeState: _needsNames(state)
                           ? CrossFadeState.showFirst
                           : CrossFadeState.showSecond,
                       firstChild: Padding(

@@ -1,16 +1,9 @@
 part of 'setting_bloc.dart';
 
-const _keepBotSymbol = Object();
-
 T _enumByIndex<T extends Enum>(List<T> values, int? index, T fallback) {
   if (index == null || index < 0 || index >= values.length) return fallback;
   return values[index];
 }
-
-// T? _enumByIndexOrNull<T extends Enum>(List<T> values, int? index) {
-//   if (index == null || index < 0 || index >= values.length) return null;
-//   return values[index];
-// }
 
 class SettingState extends Equatable {
   // 1. Настройки режима игры
@@ -58,7 +51,6 @@ class SettingState extends Equatable {
     int? selectedSize,
     SaveGame? saveGame,
     PlayMode? playMode,
-    // Object? botSymbol = _keepBotSymbol,
     PlayerSymbol? botSymbol,
     ThemeMode? themeMode,
     AppLocale? appLocale,
@@ -74,9 +66,6 @@ class SettingState extends Equatable {
       selectedSize: selectedSize ?? this.selectedSize,
       saveGame: saveGame ?? this.saveGame,
       playMode: playMode ?? this.playMode,
-      // botSymbol: identical(botSymbol, _keepBotSymbol)
-      //     ? this.botSymbol
-      //     : botSymbol as PlayerSymbol?,
       botSymbol: botSymbol ?? this.botSymbol,
       themeMode: themeMode ?? this.themeMode,
       appLocale: appLocale ?? this.appLocale,
@@ -95,7 +84,6 @@ class SettingState extends Equatable {
       'selectedSize': selectedSize,
       'saveGame': saveGame.index,
       'playMode': playMode.index,
-      // 'botSymbol': botSymbol?.index,
       'botSymbol': botSymbol.index,
       'themeMode': themeMode.index,
       'appLocale': appLocale.languageCode,

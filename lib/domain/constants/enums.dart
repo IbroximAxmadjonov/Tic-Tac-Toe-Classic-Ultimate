@@ -11,7 +11,7 @@ enum GameMode { classic, ultimate, expanded, threeInARow }
 enum PlayMode { withPlayer, withBot }
 
 /// Результат игры
-enum GameResult { playerXWon, playerOWon, draw }
+enum GameResult { playerXWon, playerOWon, draw, botWon }
 
 // typedef SavePlay = bool;
 

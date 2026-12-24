@@ -13,8 +13,6 @@ class SessionsBloc extends Bloc<SessionsEvent, SessionsState> {
   final MainRepository _mainRepository;
 
   late final StreamSubscription<List<GameSessionEntity>> _sessionsSubscription;
-  // static final Completer<List<GameSessionEntity>> _sessionsCompleter =
-  //     Completer<List<GameSessionEntity>>();
 
   SessionsBloc({required this._mainRepository})
     : super(SessionsState(sessionsList: [])) {
@@ -22,9 +20,6 @@ class SessionsBloc extends Bloc<SessionsEvent, SessionsState> {
     on<UpdateSessionEvent>(_onUpdateSessionEvent);
     on<DeleteSessionEvent>(_onDeleteSessionEvent);
     _sessionsSubscription = _mainRepository.watchSessions().listen((event) {
-      // if (!_sessionsCompleter.isCompleted) {
-      //   _sessionsCompleter.complete(event);
-      // }
       add(LoadSessionsEvent(sessions: event));
     });
   }
@@ -40,9 +35,22 @@ class SessionsBloc extends Bloc<SessionsEvent, SessionsState> {
     UpdateSessionEvent event,
     Emitter<SessionsState> emit,
   ) async {
+    final String newSessionName;
+
+    final oldSession = state.sessionsList
+        .where((element) => element.id == event.sessionId)
+        .first;
+
+    if (event.playerX == oldSession.playerX &&
+        event.playerO == oldSession.playerO) {
+      newSessionName = event.sessionName;
+    } else {
+      newSessionName = '${event.playerX} vs ${event.playerO}';
+    }
+
     await _mainRepository.updateSession(
       sessionId: event.sessionId,
-      sessionName: event.sessionName,
+      sessionName: newSessionName,
       playerX: event.playerX,
       playerO: event.playerO,
     );

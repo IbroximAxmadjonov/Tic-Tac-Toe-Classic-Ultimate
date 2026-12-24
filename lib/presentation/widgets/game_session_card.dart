@@ -126,6 +126,8 @@ class GameSessionCard extends StatelessWidget {
         return session.playerO;
       case GameResult.draw:
         return resultDrawLabel;
+      case GameResult.botWon:
+        return 'Bot';
     }
   }
 
@@ -135,6 +137,8 @@ class GameSessionCard extends StatelessWidget {
         return colorScheme.primary;
       case GameResult.draw:
         return colorScheme.secondary;
+      case GameResult.botWon:
+        return colorScheme.tertiary;
     }
   }
 
@@ -144,6 +148,8 @@ class GameSessionCard extends StatelessWidget {
         return Icons.emoji_events_outlined;
       case GameResult.draw:
         return Icons.handshake_outlined;
+      case GameResult.botWon:
+        return Icons.settings;
     }
   }
 

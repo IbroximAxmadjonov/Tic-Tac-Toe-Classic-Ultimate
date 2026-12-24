@@ -24,6 +24,7 @@ class HomeFinishPage extends StatelessWidget {
         player: state.gameConfig.playerO,
       ),
       GameResult.draw => context.t.game_over.draw,
+      GameResult.botWon => 'Bot won',
     };
   }
 

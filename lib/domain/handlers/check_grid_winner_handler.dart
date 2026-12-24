@@ -14,7 +14,7 @@ CellSymbol checkGridWinnerHandler({
     for (int col = 0; col <= size - winLength; col++) {
       final first = grid[row * size + col];
 
-      if (first == CellSymbol.empty) continue;
+      if (first == CellSymbol.empty || first == CellSymbol.draw) continue;
 
       var won = true;
 
@@ -34,7 +34,7 @@ CellSymbol checkGridWinnerHandler({
     for (int row = 0; row <= size - winLength; row++) {
       final first = grid[row * size + col];
 
-      if (first == CellSymbol.empty) continue;
+      if (first == CellSymbol.empty || first == CellSymbol.draw) continue;
 
       var won = true;
 
@@ -54,7 +54,7 @@ CellSymbol checkGridWinnerHandler({
     for (int col = 0; col <= size - winLength; col++) {
       final first = grid[row * size + col];
 
-      if (first == CellSymbol.empty) continue;
+      if (first == CellSymbol.empty || first == CellSymbol.draw) continue;
 
       var won = true;
 
@@ -74,7 +74,7 @@ CellSymbol checkGridWinnerHandler({
     for (int col = winLength - 1; col < size; col++) {
       final first = grid[row * size + col];
 
-      if (first == CellSymbol.empty) continue;
+      if (first == CellSymbol.empty || first == CellSymbol.draw) continue;
 
       var won = true;
 
@@ -89,5 +89,6 @@ CellSymbol checkGridWinnerHandler({
     }
   }
 
-  return CellSymbol.empty;
+  // Победителя нет: если пустые клетки остались, игра продолжается, иначе ничья.
+  return grid.contains(CellSymbol.empty) ? CellSymbol.empty : CellSymbol.draw;
 }

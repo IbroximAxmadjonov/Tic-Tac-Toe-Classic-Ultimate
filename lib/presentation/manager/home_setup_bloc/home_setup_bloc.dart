@@ -36,17 +36,8 @@ class HomeSetupBloc extends Bloc<HomeSetupEvent, HomeSetupState> {
       emit(state.copyWith(saveGame: event.saveGame));
     });
     on<ChangePlayModeHomeSetupEvent>((event, emit) {
-      if (event.playMode == PlayMode.withPlayer) {
-        emit(
-          state.copyWith(playMode: PlayMode.withPlayer, botSymbol: null),
-        );
-        return;
-      }
       emit(
-        state.copyWith(
-          playMode: PlayMode.withBot,
-          botSymbol: state.botSymbol ?? PlayerSymbol.x,
-        ),
+        state.copyWith(playMode: event.playMode),
       );
     });
     on<ChangeBotSymbolHomeSetupEvent>((event, emit) {

@@ -83,7 +83,7 @@ class HomePlayingBloc extends Bloc<HomePlayingEvent, HomePlayingState> {
     final restart = state.copyWith(
       gridItems: updatedGridItems,
       gameState: updatedGameState,
-      gameResult: GameResult.draw
+      gameResult: GameResult.draw,
     );
 
     emit(restart);
@@ -112,21 +112,40 @@ class HomePlayingBloc extends Bloc<HomePlayingEvent, HomePlayingState> {
         emit(next);
         if (scheduleBot) _scheduleBotTurn(next);
       case MoveFinished(:final gridItems, :final gameState, :final gameResult):
+        final isBotWon = state.gameConfig.playMode == PlayMode.withBot;
         emit(
           state.copyWith(
             gridItems: gridItems,
             gameState: gameState,
-            gameResult: gameResult,
+            gameResult: isBotWon ? GameResult.botWon : gameResult,
           ),
         );
     }
   }
 
   /// Ставит ход бота в очередь только если сейчас его очередь и партия идёт.
-  void _scheduleBotTurn(HomePlayingState playing) async {
+  // void _scheduleBotTurn(HomePlayingState playing) async {
+  //   if (!playing.isBotTurn) return;
+  //   await Future.delayed(Duration(seconds: 1));
+  //   add(BotTurnHomeEvent());
+  // }
+
+  Timer? _botTimer;
+
+  /// Ставит ход бота в очередь только если сейчас его очередь и партия идёт.
+  void _scheduleBotTurn(HomePlayingState playing) {
+    _botTimer?.cancel(); // отменяем до проверки очереди
     if (!playing.isBotTurn) return;
-    await Future.delayed(Duration(seconds: 1));
-    add(BotTurnHomeEvent());
+
+    _botTimer = Timer(const Duration(seconds: 1), () {
+      if (!isClosed) add(BotTurnHomeEvent());
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _botTimer?.cancel();
+    return super.close();
   }
 
   static HomePlayingState _buildInitialState(GameConfigEntity config) {
@@ -134,19 +153,10 @@ class HomePlayingBloc extends Bloc<HomePlayingEvent, HomePlayingState> {
       mode: config.gameMode,
       size: config.boardSize,
     );
-    final normalizedConfig = config.playMode == PlayMode.withPlayer
-        ? config.copyWith(
-            botSymbol: null,
-          ) // если copyWith поддерживает сброс в null
-        : config;
-    // final normalizedBotSymbol = switch (config.playMode) {
-    //   PlayMode.withPlayer => null,
-    //   PlayMode.withBot => config.botSymbol ?? PlayerSymbol.x,
-    // };
     return HomePlayingState(
       gridItems: gridItems,
       gameState: GameStateEntity.initial(gridItems.bigGridItems.length),
-      gameConfig: normalizedConfig,
+      gameConfig: config,
     );
   }
 }
